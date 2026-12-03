@@ -6,12 +6,12 @@
 //     /img/supa/<id>/<file>    ->  https://i.supaimg.com/<id>/<file>              (SupaImg direct links)
 //     /img/ibb/<id>/<file>      ->  https://i.ibb.co/<id>/<file>                   (ImgBB direct links)
 //     /img/<bucket>/<file>      ->  Supabase public storage                        (Supabase links)
-// so each photo appears at https://www.ccgworld.name.ng/img/... Links from any other website are
+// so each photo appears at https://www.ccgworld.org/img/... Links from any other website are
 // left untouched (we can't proxy those).
 //
 // Set SERVE_IMAGES_FROM_OWN_DOMAIN to false to switch this off everywhere.
 export const SERVE_IMAGES_FROM_OWN_DOMAIN = true
-export const SITE_ORIGIN = 'https://www.ccgworld.name.ng'
+export const SITE_ORIGIN = 'https://www.ccgworld.org'
 
 // [original address starts with, our own-domain path]  (order does not matter: prefixes are distinct)
 export const IMAGE_HOSTS = [
