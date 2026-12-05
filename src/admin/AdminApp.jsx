@@ -18,6 +18,7 @@ import AdminLive     from './pages/AdminLive'
 import AdminSabbath  from './pages/AdminSabbath'
 import AdminAnalytics from './pages/AdminAnalytics'
 import AdminEmail    from './pages/AdminEmail'
+import AdminInbox    from './pages/AdminInbox'
 import AdminNewsletter from './pages/AdminNewsletter'
 import AdminRegistrations from './pages/AdminRegistrations'
 import AdminTickets from './pages/AdminTickets'
@@ -55,6 +56,7 @@ const NAV = [
   ['sabbath',    '📖', 'Sabbath School'],
   ['analytics',  '📊', 'Analytics'],
   ['newsletter',  '📰', 'Newsletter'],
+  ['inbox',      '📬', 'Inbox'],
   ['email',      '✉️', 'Email Blast'],
   ['registrations','📋','Registrations'],
   ['tickets', '🎫', 'Tickets'],
@@ -68,7 +70,7 @@ const NAV = [
   ['letters',     '✉️', 'Letter Writer'],
   ['maintenance', '🚧', 'Maintenance Mode'],
 ]
-const PAGES = { dashboard:AdminDashboard, studio:AdminStudio, sermons:AdminSermons, events:AdminEvents, programme:AdminProgramme, blog:AdminBlog, podcast:AdminPodcast, gallery:AdminGallery, homepage:AdminHomepage, prayer:AdminPrayer, timeline:AdminTimeline, members:AdminMembers, live:AdminLive, sabbath:AdminSabbath, analytics:AdminAnalytics, email:AdminEmail, newsletter:AdminNewsletter, registrations:AdminRegistrations, tickets:AdminTickets, notifications:AdminNotifications, branches:AdminBranches, directory:AdminMemberDirectory, 'bulk-message':AdminBulkMessage, signature:AdminSignature, 'audit-log':AdminLog, certificates:AdminCertificates, letters:AdminLetterWriter, maintenance:AdminMaintenance }
+const PAGES = { dashboard:AdminDashboard, inbox:AdminInbox, studio:AdminStudio, sermons:AdminSermons, events:AdminEvents, programme:AdminProgramme, blog:AdminBlog, podcast:AdminPodcast, gallery:AdminGallery, homepage:AdminHomepage, prayer:AdminPrayer, timeline:AdminTimeline, members:AdminMembers, live:AdminLive, sabbath:AdminSabbath, analytics:AdminAnalytics, email:AdminEmail, newsletter:AdminNewsletter, registrations:AdminRegistrations, tickets:AdminTickets, notifications:AdminNotifications, branches:AdminBranches, directory:AdminMemberDirectory, 'bulk-message':AdminBulkMessage, signature:AdminSignature, 'audit-log':AdminLog, certificates:AdminCertificates, letters:AdminLetterWriter, maintenance:AdminMaintenance }
 
 // ── Who can see what ─────────────────────────────────────────────────────
 // super_admin: everything.  admin: everything except SUPER_ADMIN_ONLY.

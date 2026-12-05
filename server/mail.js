@@ -100,6 +100,9 @@ export function sendEmail({ to, subject, html, text, attachments = [] }) {
   return resend('/emails', payload)
 }
 
+// Raw send: caller controls from / to / headers (used by the admin Inbox for replies).
+export const sendRaw = payload => resend('/emails', payload)
+
 // Up to 100 emails in ONE request (no attachments allowed by Resend's batch API).
 export function sendBatch(messages) {
   return resend('/emails/batch', messages.map(m => ({
