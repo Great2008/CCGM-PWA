@@ -95,7 +95,7 @@ export default function AdminInbox() {
   const sendReply = async () => {
     if (!reply.trim()) return
     setSending(true)
-    const { data, error } = await invokeApi('inbox-send', { body: { threadId: selected.id, to: replyTo, subject: selected.subject, text: reply } })
+    const { data, error } = await invokeApi('inbox?op=send', { body: { threadId: selected.id, to: replyTo, subject: selected.subject, text: reply } })
     setSending(false)
     if (error) { showToast(error.message, 'error'); return }
     if (data?.warning) showToast(data.warning, 'error'); else showToast('Reply sent')
@@ -105,7 +105,7 @@ export default function AdminInbox() {
 
   const sendCompose = async () => {
     setSending(true)
-    const { data, error } = await invokeApi('inbox-send', { body: compose })
+    const { data, error } = await invokeApi('inbox?op=send', { body: compose })
     setSending(false)
     if (error) { showToast(error.message, 'error'); return }
     if (data?.warning) showToast(data.warning, 'error'); else showToast('Email sent')
