@@ -7,6 +7,7 @@
     { "source": "/img/ibb/:path*", "destination": "https://i.ibb.co/:path*" },
     { "source": "/img/:path*", "destination": "https://gxetxqlzuipiymdmibpt.supabase.co/storage/v1/object/public/:path*" },
     { "source": "/sitemap-images.xml", "destination": "/api/sitemap-images" },
+    { "source": "/hooks/mail/:key", "destination": "/api/inbox?op=inbound&key=:key" },
     { "source": "/api/(.*)", "destination": "/api/index.py" },
     { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
   ],
