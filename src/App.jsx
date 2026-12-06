@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 import Navbar     from './components/Navbar'
 import Footer     from './components/Footer'
+import RouteSEO   from './components/RouteSEO'
 import useMaintenanceMode from './hooks/useMaintenanceMode'
 import IdleGuard from './components/IdleGuard'
 
@@ -78,6 +79,7 @@ function AppInner() {
       <Navbar />
       <main style={{ overflowX: 'hidden' }}>
         <Suspense fallback={<div style={{minHeight:'60vh'}} />}>
+        <RouteSEO />
         <Routes>
           <Route path="/"           element={<Home />} />
           <Route path="/sermons"    element={<Sermons />} />
