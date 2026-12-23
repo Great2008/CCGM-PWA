@@ -57,7 +57,13 @@ export default function DailyVerseBanner() {
   // rest of this visit so it never floats over the content being explored.
   useEffect(() => {
     const onScroll = () => {
-      if (window.scrollY > 80) setDocked(true)
+      const greeting = document.querySelector('.artifact-greeting')
+      if (!greeting) return
+      // Dock when the greeting has mostly left the viewport, so the banner
+      // lands visibly just beneath it as the next homepage content appears.
+      if (greeting.getBoundingClientRect().bottom <= window.innerHeight * 0.42) {
+        setDocked(true)
+      }
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
