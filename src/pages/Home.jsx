@@ -4,6 +4,7 @@ import { useHomepageContent, useSermonsContent, useEventsContent } from '../hook
 import supabase from '../lib/supabase'
 import { getSiteSetting, setSiteSettingCache } from '../lib/siteSettings'
 import AppDownloadBanner from '../components/AppDownloadBanner'
+import DailyVerseBanner from '../components/DailyVerseBanner'
 import SEO from '../components/SEO'
 
 // Hero rule (Nigeria time, WAT) — the same on every day of the week:
