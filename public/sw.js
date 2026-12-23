@@ -1,4 +1,4 @@
-const CACHE = 'ccgworld-v17'
+const CACHE = 'ccgworld-v18'
 const API_CACHE = 'ccgworld-api-v6'
 const BG_CACHE = 'ccgworld-bg-v1'  // Hero background images from Unsplash — cache-first, permanent
 
