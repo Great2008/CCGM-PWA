@@ -13,7 +13,6 @@ import IdleGuard from './components/IdleGuard'
 // Lazy-load non-critical UI components — not needed for first paint
 const PushPrompt       = lazy(() => import('./components/PushPrompt'))
 const SuspensionNotice = lazy(() => import('./components/SuspensionNotice'))
-const DailyVerseBanner = lazy(() => import('./components/DailyVerseBanner'))
 
 // Eagerly load Home and Maintenance — always needed on first paint
 import Home       from './pages/Home'
@@ -122,7 +121,6 @@ function AppInner() {
         <Suspense fallback={null}>
           <PushPrompt user={user} />
           <SuspensionNotice />
-          <DailyVerseBanner />
         </Suspense>
       )}
       <Analytics />
