@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useHomepageContent } from '../hooks/useContent'
+import { Home, Clapperboard, Calendar, Info, FileText, Newspaper, BookOpen, Music, Sunrise, MessageCircle, Image as ImageIcon, MapPin, Phone, Mail, HeartHandshake } from 'lucide-react'
 
 export default function Footer() {
   const { data: hp } = useHomepageContent()
   const year = new Date().getFullYear()
   return (
-    <footer style={{ background:'var(--brand-deep)', color:'white', paddingTop:56, paddingBottom:24 }}>
+    <footer style={{ background:'#000000', color:'white', paddingTop:56, paddingBottom:24 }}>
       <div className="container">
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:36, marginBottom:44 }}>
           {/* Brand */}
@@ -24,9 +25,9 @@ export default function Footer() {
           {/* Links */}
           <div>
             <h2 style={{ fontFamily:'var(--font-display)', fontSize:'1rem', marginBottom:16, color:'var(--gold)' }}>Navigate</h2>
-            {[['/', 'Home'],['/sermons','Sermons'],['/events','Events'],['/about','About'],['/blog','Blog'],['/newsletter','📰 The Chronicle'],['/bible','📖 Bible'],['/hymnal','🎵 Hymnal'],['/devotional','🌅 Devotional'],['/timeline','💬 Timeline'],['/gallery','Gallery']].map(([to,label])=>(
-              <Link key={to} to={to} style={{ display:'block', color:'rgba(255,255,255,0.62)', fontSize:'0.86rem', marginBottom:6, transition:'color 0.2s' }}
-              onMouseEnter={e=>e.target.style.color='white'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.62)'}>→ {label}</Link>
+            {[['/', 'Home', Home],['/sermons','Sermons',Clapperboard],['/events','Events',Calendar],['/about','About',Info],['/blog','Blog',FileText],['/newsletter','The Chronicle',Newspaper],['/bible','Bible',BookOpen],['/hymnal','Hymnal',Music],['/devotional','Devotional',Sunrise],['/timeline','Timeline',MessageCircle],['/gallery','Gallery',ImageIcon]].map(([to,label,Icon])=>(
+              <Link key={to} to={to} style={{ display:'flex', alignItems:'center', gap:9, color:'rgba(255,255,255,0.72)', fontSize:'0.86rem', marginBottom:9, transition:'color 0.2s' }}
+              onMouseEnter={e=>e.currentTarget.style.color='white'} onMouseLeave={e=>e.currentTarget.style.color='rgba(255,255,255,0.72)'}><Icon size={16} strokeWidth={1.9} /> {label}</Link>
             ))}
           </div>
           {/* Programs */}
@@ -42,14 +43,14 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <h2 style={{ fontFamily:'var(--font-display)', fontSize:'1rem', marginBottom:16, color:'var(--gold)' }}>Get In Touch</h2>
-            {[hp.contact?.address&&['📍',hp.contact.address], hp.contact?.phone&&['📞',hp.contact.phone], hp.contact?.email&&['✉️',hp.contact.email]].filter(Boolean).map(([icon,text])=>(
+            {[hp.contact?.address&&[MapPin,hp.contact.address], hp.contact?.phone&&[Phone,hp.contact.phone], hp.contact?.email&&[Mail,hp.contact.email]].filter(Boolean).map(([Icon,text])=>(
               <div key={text} style={{ display:'flex', gap:10, marginBottom:11, alignItems:'flex-start' }}>
-                <span style={{ fontSize:'1rem', marginTop:1, flexShrink:0 }}>{icon}</span>
+                <Icon size={17} style={{ marginTop:3, flexShrink:0, color:'var(--gold)' }} />
                 <span style={{ fontSize:'0.86rem', color:'rgba(255,255,255,0.62)', lineHeight:1.5 }}>{text}</span>
               </div>
             ))}
             {!hp.contact?.address&&!hp.contact?.phone&&<p style={{ fontSize:'0.8rem', color:'rgba(255,255,255,0.62)', fontStyle:'italic' }}>Contact info</p>}
-            <Link to="/contact" style={{ display:'inline-block', marginTop:14, border:'1.5px solid var(--gold)', color:'var(--gold)', padding:'8px 22px', borderRadius:30, fontSize:'0.78rem', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}>🙏 Prayer Request</Link>
+            <Link to="/contact" style={{ display:'inline-block', marginTop:14, border:'1.5px solid var(--gold)', color:'var(--gold)', padding:'8px 22px', borderRadius:30, fontSize:'0.78rem', fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase' }}><HeartHandshake size={15} style={{verticalAlign:'middle',marginRight:6}} /> Prayer Request</Link>
           </div>
         </div>
         <div style={{ borderTop:'1px solid rgba(255,255,255,0.08)', paddingTop:18, display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:10 }}>
