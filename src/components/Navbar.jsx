@@ -74,6 +74,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQ, setSearchQ]       = useState('')
   const [langOpen, setLangOpen]     = useState(false)
+  const [moreOpen, setMoreOpen]     = useState(false)
 
   const currentLang = (() => {
     try {
@@ -87,7 +88,7 @@ export default function Navbar() {
     window.addEventListener('scroll', h)
     return () => window.removeEventListener('scroll', h)
   }, [])
-  useEffect(() => { setLangOpen(false); setSearchOpen(false) }, [pathname])
+  useEffect(() => { setLangOpen(false); setSearchOpen(false); setMoreOpen(false) }, [pathname])
 
   useEffect(() => {
     supabase.from('programmes').select('id').eq('is_active', true).limit(1)
@@ -312,11 +313,50 @@ export default function Navbar() {
             <Icon size={20} strokeWidth={active?2.4:1.9}/><span style={{fontSize:'0.65rem',letterSpacing:'0.02em'}}>{label}</span>
           </Link>
         })}
+        <button type="button" className="mobile-bottom-item mobile-more-button"
+          onClick={() => setMoreOpen(open => !open)}
+          aria-expanded={moreOpen} aria-controls="mobile-more-panel"
+          style={{color:moreOpen?(dark?'var(--gold)':'var(--brand-mid)'):'var(--text-light)',fontWeight:moreOpen?800:500}}>
+          <Menu size={20} strokeWidth={moreOpen?2.4:1.9}/><span style={{fontSize:'0.65rem',letterSpacing:'0.02em'}}>More</span>
+        </button>
       </nav>
+
+      {moreOpen && (
+        <div className="mobile-more-backdrop" onClick={() => setMoreOpen(false)}>
+          <section id="mobile-more-panel" className="mobile-more-panel" role="dialog" aria-modal="true" aria-label="More navigation" onClick={e => e.stopPropagation()}>
+            <div className="mobile-more-heading"><strong>Explore CCG World</strong><button type="button" onClick={() => setMoreOpen(false)} aria-label="Close more menu"><X size={20}/></button></div>
+            <div className="mobile-more-grid">
+              {[
+                ...NAV_LINKS,
+                {to:'/live',label:'Live',Icon:Radio},
+                {to:'/studio',label:'Studio',Icon:Clapperboard},
+                {to:'/sabbath-school',label:'Sabbath School',Icon:BookOpen},
+                {to:'/prayer-wall',label:'Prayer Wall',Icon:HeartHandshake},
+                {to:'/find-church',label:'Find a Church',Icon:Church},
+                {to:'/contact',label:'Contact',Icon:Phone},
+              ].map(({to,label,Icon}) => (
+                <Link key={to} to={to} onClick={() => setMoreOpen(false)} className="mobile-more-link">
+                  <Icon size={19}/><span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
 
       <style>{`
         @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-        .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:998;height:62px;background:var(--white,white);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -4px 20px rgba(0,0,0,.08);grid-template-columns:repeat(5,1fr);align-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+        .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:998;height:62px;background:var(--white,white);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -4px 20px rgba(0,0,0,.08);grid-template-columns:repeat(6,1fr);align-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+        .mobile-more-button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+        .mobile-more-backdrop{position:fixed;inset:0;z-index:997;background:rgba(0,0,0,.42);display:flex;align-items:flex-end}
+        .mobile-more-panel{width:100%;max-height:min(72vh,620px);overflow-y:auto;background:var(--white,white);color:var(--text-dark);border-radius:20px 20px 0 0;padding:20px 18px calc(82px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 36px rgba(0,0,0,.2)}
+        [data-theme='dark'] .mobile-more-panel{background:#102b19;color:#f2f7f2}
+        .mobile-more-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:1rem}
+        .mobile-more-heading button{border:0;background:transparent;color:inherit;padding:6px;display:flex;cursor:pointer}
+        .mobile-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+        .mobile-more-link{min-height:76px;border:1px solid rgba(100,120,100,.18);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;text-decoration:none;color:inherit;font-size:.72rem;font-weight:650;padding:8px}
+        .mobile-more-link svg{color:var(--brand-mid)}
+        [data-theme='dark'] .mobile-more-link svg{color:var(--gold)}
         [data-theme='dark'] .mobile-bottom-nav{background:rgba(10,38,18,.96);border-top-color:rgba(255,255,255,.1)}
         .mobile-bottom-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;height:100%;transition:color .15s}
         @media(max-width:960px){.desktop-nav{display:none!important}.mobile-bottom-nav{display:grid!important}body{padding-bottom:62px}}
