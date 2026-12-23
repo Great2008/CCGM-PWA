@@ -56,9 +56,9 @@
 
   /* Text — warm off-white, not stark */
   --text-dark:  #d4e8da;
-  --text-mid:   #8aad98;
-  --text-light: #5a8a6a;
-  --text-muted: #3a5a48;
+  --text-mid:   #b6cdbd;
+  --text-light: #91b39d;
+  --text-muted: #718f7d;
 
   /* Brand greens — deeper, richer */
   --brand-pale: #0a2016;
@@ -408,3 +408,63 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
   .hero-ctas a { width: 100%; max-width: 280px; justify-content: center !important; }
 }
 
+
+
+/* Homepage dark-mode contrast: keep the CCG palette while separating
+   the page, card surfaces, headings and supporting copy clearly. */
+[data-theme="dark"] .artifact-home {
+  color: #e5f1e8;
+}
+[data-theme="dark"] .artifact-heading small,
+[data-theme="dark"] .artifact-replay > small,
+[data-theme="dark"] .artifact-myccg > small,
+[data-theme="dark"] .artifact-apps small {
+  color: #9bd8ad !important;
+}
+[data-theme="dark"] .artifact-heading h2,
+[data-theme="dark"] .artifact-apps h2 {
+  color: #f0f7f1 !important;
+}
+[data-theme="dark"] .artifact-heading > a,
+[data-theme="dark"] .artifact-apps a {
+  color: #8be0a6 !important;
+}
+[data-theme="dark"] .artifact-card,
+[data-theme="dark"] .artifact-apps {
+  background: #14231a !important;
+  border-color: #31513b !important;
+  color: #edf7ef !important;
+}
+[data-theme="dark"] .artifact-card > b {
+  color: #7be0a0 !important;
+}
+[data-theme="dark"] .artifact-card > strong,
+[data-theme="dark"] .artifact-play > strong {
+  color: #f0f7f1 !important;
+}
+[data-theme="dark"] .artifact-card > span,
+[data-theme="dark"] .artifact-apps p,
+[data-theme="dark"] .artifact-play {
+  color: #b9d0bf !important;
+}
+[data-theme="dark"] .artifact-myccg {
+  background: #292519 !important;
+  border-color: #987b3c !important;
+}
+[data-theme="dark"] .artifact-myccg h2 {
+  color: #fff0c2 !important;
+}
+[data-theme="dark"] .artifact-myccg p {
+  color: #e9dfc2 !important;
+}
+[data-theme="dark"] .artifact-myccg > a {
+  background: #e6a92e !important;
+  color: #172315 !important;
+}
+[data-theme="dark"] .artifact-footer {
+  background: #08150d !important;
+}
+[data-theme="dark"] .artifact-footer-grid a,
+[data-theme="dark"] .artifact-footer-bottom {
+  color: #c4d9c9 !important;
+}

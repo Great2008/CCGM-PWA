@@ -50,6 +50,19 @@ export default function DailyVerseBanner() {
   const [dismissed, setDismissed] = useState(false)
   const [copied, setCopied]     = useState(false)
   const [loading, setLoading]   = useState(true)
+  const [docked, setDocked]     = useState(false)
+
+  // Once the visitor scrolls beyond the greeting, dock the verse in the
+  // homepage flow immediately below the greeting. Keep it docked for the
+  // rest of this visit so it never floats over the content being explored.
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.scrollY > 80) setDocked(true)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     // Check if dismissed today
@@ -121,21 +134,21 @@ export default function DailyVerseBanner() {
       )}
 
       {/* Banner */}
-      <style>{`@media(max-width:960px){.daily-verse-banner{bottom:calc(62px + env(safe-area-inset-bottom, 0px))!important;}}`}</style>
-      <div className="daily-verse-banner" style={{
-        position: 'fixed',
-        bottom: 12,
+      <style>{`@media(max-width:960px){.daily-verse-banner:not(.is-docked){bottom:calc(62px + env(safe-area-inset-bottom, 0px))!important;}} .daily-verse-banner{transition:padding .25s ease,opacity .25s ease;} .daily-verse-banner.is-docked{animation:verseDockIn .28s ease both;} @keyframes verseDockIn{from{opacity:.75;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}`}</style>
+      <div className={`daily-verse-banner${docked?' is-docked':''}`} style={{
+        position: docked ? 'relative' : 'fixed',
+        bottom: docked ? 'auto' : 12,
         left: 0,
         right: 0,
-        zIndex: 4000,
-        padding: expanded ? '0' : '0 12px 12px',
+        zIndex: docked ? 1 : 4000,
+        padding: docked ? '14px 16px 0' : expanded ? '0' : '0 12px 12px',
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: 'none',
       }}>
         <div style={{
           width: '100%',
-          maxWidth: expanded ? '100%' : 640,
+          maxWidth: expanded && !docked ? '100%' : 640,
           background: verse.bg,
           borderRadius: expanded ? '20px 20px 0 0' : 16,
           boxShadow: '0 -4px 40px rgba(0,0,0,0.3)',
