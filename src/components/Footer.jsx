@@ -55,7 +55,11 @@ export default function Footer() {
         </div>
         <div style={{ borderTop:'1px solid rgba(255,255,255,0.08)', paddingTop:18, display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:10 }}>
           <p style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.62)' }}>© {year} CCG World — CCG World. All rights reserved.</p>
-          <p style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.62)' }}>"For God so loved the world..." — John 3:16</p>
+          <div style={{ display:'flex', alignItems:'center', flexWrap:'wrap', gap:14 }}>
+            <Link to="/terms" style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.72)', textDecoration:'underline' }}>Terms of Use</Link>
+            <Link to="/privacy" style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.72)', textDecoration:'underline' }}>Privacy Policy</Link>
+            <Link to="/cookies" style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.72)', textDecoration:'underline' }}>Cookies</Link>
+          </div>
         </div>
       </div>
     </footer>
