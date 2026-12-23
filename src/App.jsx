@@ -77,7 +77,7 @@ function AppInner() {
   return (
     <>
       <Navbar />
-      <main style={{ overflowX: 'hidden' }}>
+      <main className="ccg-page-content" style={{ overflowX: 'hidden' }}>
         <Suspense fallback={<div style={{minHeight:'60vh'}} />}>
         <RouteSEO />
         <Routes>
