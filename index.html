@@ -72,7 +72,9 @@
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
+          navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+            .then(registration => registration.update())
+            .catch(error => console.warn('[CCG World] Service worker update check failed:', error))
         })
       }
     </script>
