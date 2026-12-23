@@ -146,6 +146,8 @@ export default function Home() {
         {!poster&&<div className="artifact-scroll">Scroll <span>↓</span></div>}
       </section>
 
+      <DailyVerseBanner />
+
       <div className="artifact-home">
         <section className="artifact-section" id="worship">
           <div className="artifact-heading"><div><small>01 · Worship</small><h2>Come as you are,<br/><em>worship with us.</em></h2></div><Link to="/live">Explore worship →</Link></div>
