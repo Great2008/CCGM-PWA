@@ -9,7 +9,7 @@ import {
   Home, BookOpen, Calendar, Clapperboard, Info, FileText, Newspaper,
   Image as ImageIcon, Church, Globe, HeartHandshake, Phone, Radio,
   Music, Sunrise, Mic, ScrollText, Search, Sun, Moon, Bell,
-  ChevronUp, ChevronDown, Check, Menu, X, WifiOff, CheckCircle2, Plus
+  ChevronUp, ChevronDown, Check, Menu, X, WifiOff, CheckCircle2, Plus, UserRound
 } from 'lucide-react'
 
 const BELL_SEEN_KEY = 'ccg-notif-last-seen'
@@ -339,6 +339,15 @@ export default function Navbar() {
                   <Icon size={19}/><span>{label}</span>
                 </Link>
               ))}
+              <Link to="/profile" onClick={() => setMoreOpen(false)} className="mobile-more-link">
+                <UserRound size={19}/><span>Profile</span>
+              </Link>
+              <button type="button" onClick={toggleTheme} className="mobile-more-link mobile-more-action"
+                aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
+                {dark ? <Sun size={19}/> : <Moon size={19}/>}
+                <span>Dark Mode</span>
+                <small>{dark ? 'On' : 'Off'}</small>
+              </button>
             </div>
           </section>
         </div>
@@ -355,7 +364,7 @@ export default function Navbar() {
         .mobile-more-heading button{border:0;background:transparent;color:inherit;padding:6px;display:flex;cursor:pointer}
         .mobile-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
         .mobile-more-link{min-height:76px;border:1px solid rgba(100,120,100,.18);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;text-decoration:none;color:inherit;font-size:.72rem;font-weight:650;padding:8px}
-        .mobile-more-link svg{color:var(--brand-mid)}
+        .mobile-more-link svg{color:var(--brand-mid)}\n        .mobile-more-action{font-family:var(--font-body);background:transparent;cursor:pointer}\n        .mobile-more-action small{font-size:.62rem;font-weight:700;opacity:.65;line-height:1}
         [data-theme='dark'] .mobile-more-link svg{color:var(--gold)}
         [data-theme='dark'] .mobile-bottom-nav{background:rgba(10,38,18,.96);border-top-color:rgba(255,255,255,.1)}
         .mobile-bottom-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;height:100%;transition:color .15s}
