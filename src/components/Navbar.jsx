@@ -298,13 +298,29 @@ export default function Navbar() {
         </div>
       )}
 
+      {/* Mobile bottom tab bar */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+        {[
+          { to:'/', Icon:Home, label:'Home' },
+          { to:'/read', Icon:BookOpen, label:'Read' },
+          { to:'/studio', Icon:Clapperboard, label:'Watch' },
+          { to:'/timeline', Icon:Globe, label:'Community' },
+          { to:'/events', Icon:Calendar, label:'Events' },
+        ].map(({to,Icon,label})=>{
+          const active = pathname === to
+          return <Link key={to} to={to} className="mobile-bottom-item" style={{color:active?(dark?'var(--gold)':'var(--brand-mid)'):'var(--text-light)',fontWeight:active?800:500}}>
+            <Icon size={20} strokeWidth={active?2.4:1.9}/><span style={{fontSize:'0.65rem',letterSpacing:'0.02em'}}>{label}</span>
+          </Link>
+        })}
+      </nav>
+
       <style>{`
         @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-        @media(max-width:960px){
-          .desktop-nav{display:none!important;}
-        }
-        @media(min-width:961px){
-        }
+        .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:998;height:62px;background:var(--white,white);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -4px 20px rgba(0,0,0,.08);grid-template-columns:repeat(5,1fr);align-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+        [data-theme='dark'] .mobile-bottom-nav{background:rgba(10,38,18,.96);border-top-color:rgba(255,255,255,.1)}
+        .mobile-bottom-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;height:100%;transition:color .15s}
+        @media(max-width:960px){.desktop-nav{display:none!important}.mobile-bottom-nav{display:grid!important}body{padding-bottom:62px}}
+        @media(min-width:961px){.mobile-bottom-nav{display:none!important}}
       `}</style>
     </>
   )
