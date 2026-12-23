@@ -285,8 +285,8 @@ export default function Maintenance({ message, eta }) {
             fontFamily: 'Arial, sans-serif',
           }}>
             For urgent enquiries contact us at{' '}
-            <a href="mailto: ccgmworldwide@gmail.com" style={{ color: '#fcd34d', textDecoration: 'none' }}>
-              ccgmworldwide@gmail.com
+            <a href="mailto: support@ccgworld.org" style={{ color: '#fcd34d', textDecoration: 'none' }}>
+              support@ccgworld.org
             </a>
           </p>
         </div>
