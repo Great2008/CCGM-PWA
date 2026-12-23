@@ -45,6 +45,7 @@ const Search         = lazy(() => import('./pages/Search'))
 const Certificate    = lazy(() => import('./pages/Certificate'))
 const Guidelines     = lazy(() => import('./pages/Guidelines'))
 const NotFound       = lazy(() => import('./pages/NotFound'))
+const Read           = lazy(() => import('./pages/Read'))
 const Verify         = lazy(() => import('./pages/Verify'))
 const Programme      = lazy(() => import('./pages/Programme'))
 const Ticket          = lazy(() => import('./pages/Ticket'))
@@ -82,6 +83,7 @@ function AppInner() {
         <RouteSEO />
         <Routes>
           <Route path="/"           element={<Home />} />
+          <Route path="/read"      element={<Read />} />
           <Route path="/sermons"    element={<Sermons />} />
           <Route path="/events"     element={<Events />} />
           <Route path="/about"      element={<About />} />

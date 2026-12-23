@@ -121,9 +121,10 @@ export default function DailyVerseBanner() {
       )}
 
       {/* Banner */}
-      <div style={{
+      <style>{`@media(max-width:960px){.daily-verse-banner{bottom:calc(62px + env(safe-area-inset-bottom, 0px))!important;}}`}</style>
+      <div className="daily-verse-banner" style={{
         position: 'fixed',
-        bottom: 0,
+        bottom: 12,
         left: 0,
         right: 0,
         zIndex: 4000,
