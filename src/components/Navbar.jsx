@@ -64,8 +64,6 @@ const OFFLINE_LINKS = [
 
 export default function Navbar() {
   const [scrolled, setScrolled]       = useState(false)
-  const [menuOpen, setMenuOpen]       = useState(false)
-  const [offlineOpen, setOfflineOpen] = useState(false)
   const [isLive, setIsLive]           = useState(false)
   const [unread, setUnread]           = useState(0)
   const [activeProg, setActiveProg]   = useState(false)
@@ -89,7 +87,7 @@ export default function Navbar() {
     window.addEventListener('scroll', h)
     return () => window.removeEventListener('scroll', h)
   }, [])
-  useEffect(() => { setMenuOpen(false); setOfflineOpen(false); setLangOpen(false); setSearchOpen(false) }, [pathname])
+  useEffect(() => { setLangOpen(false); setSearchOpen(false) }, [pathname])
 
   useEffect(() => {
     supabase.from('programmes').select('id').eq('is_active', true).limit(1)
@@ -127,7 +125,7 @@ export default function Navbar() {
   }, [])
 
   const isHome = pathname === '/'
-  const solid  = scrolled || !isHome || menuOpen
+  const solid  = scrolled || !isHome
   const initials = (profile?.display_name || profile?.full_name || '?').charAt(0).toUpperCase()
 
   const LiveLink = ({ mobile }) => (
@@ -300,226 +298,12 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Mobile overlay */}
-      <div style={{position:'fixed',inset:0,zIndex:999,background:'rgba(0,0,0,0.5)',opacity:menuOpen?1:0,pointerEvents:menuOpen?'all':'none',transition:'opacity 0.28s'}} onClick={()=>setMenuOpen(false)} />
-
-      {/* Mobile drawer */}
-      <div style={{
-        position:'fixed',top:0,right:0,bottom:0,zIndex:1000,
-        width:'100vw',maxWidth:'100vw',background:'var(--brand-deep)',
-        transform:menuOpen?'translateX(0)':'translateX(100%)',
-        transition:'transform 0.3s cubic-bezier(0.4,0,0.2,1)',
-        display:'flex',flexDirection:'column',
-        boxShadow:'-8px 0 40px rgba(0,0,0,0.3)',overflowY:'auto',
-      }}>
-        <div style={{padding:'22px 20px 18px',borderBottom:'1px solid rgba(255,255,255,0.08)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-          <div style={{display:'flex',alignItems:'center',gap:10}}>
-            <picture><source srcSet="/logo-sm.webp" type="image/webp" /><img src="/logo.webp" alt="CCG World" width={36} height={36} style={{width:36,height:36,objectFit:'contain',filter:'drop-shadow(0 1px 4px rgba(0,0,0,0.3))'}} /></picture>
-            <div style={{color:'white',fontFamily:'var(--font-display)',fontWeight:900,fontSize:'1rem'}}>CCG <span style={{color:'var(--gold)'}}>World</span></div>
-          </div>
-          <button onClick={()=>setMenuOpen(false)} style={{color:'rgba(255,255,255,0.6)',background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center'}} aria-label="Close menu"><X size={22} /></button>
-        </div>
-        <nav style={{padding:'8px 0',flex:1}}>
-          {/* Mobile Search */}
-          <div style={{ padding: '10px 16px 14px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                value={searchQ}
-                onChange={e => setSearchQ(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && searchQ.trim()) { navigate('/search?q=' + encodeURIComponent(searchQ.trim())); setMenuOpen(false); setSearchQ('') }
-                }}
-                placeholder="Search sermons, hymns, the Bible"
-                style={{ flex: 1, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 9, padding: '9px 14px', color: 'white', fontFamily: 'var(--font-body)', fontSize: '0.88rem', outline: 'none' }}
-              />
-              <button
-                onClick={() => { if (searchQ.trim()) { navigate('/search?q=' + encodeURIComponent(searchQ.trim())); setMenuOpen(false); setSearchQ('') } }}
-                style={{ background: 'var(--gold)', color: 'var(--brand-deep)', border: 'none', borderRadius: 9, padding: '9px 14px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem', fontFamily: 'var(--font-body)', flexShrink: 0 }}
-              >Go</button>
-            </div>
-          </div>
-          <div className="mobile-menu-grid">
-            {NAV_LINKS.map(({to,label,Icon})=>(
-              <Link key={to} to={to} className="mobile-menu-link" style={{
-                color:pathname===to?'var(--gold)':'rgba(255,255,255,0.82)',
-                fontWeight:pathname===to?700:400,
-                borderColor:pathname===to?'var(--gold)':'rgba(255,255,255,0.08)',
-              }}><Icon size={17} /> {label}</Link>
-            ))}
-            <LiveLink mobile />
-            {activeProg && (
-              <Link to="/programme" className="mobile-menu-link" style={{
-                color: pathname==='/programme' ? 'var(--gold)' : '#fbbf24',
-                fontWeight:700, borderColor:'rgba(251,191,36,0.35)',
-                background:'rgba(251,191,36,0.06)',
-              }}><Calendar size={17} /> Programme</Link>
-            )}
-            <Link to="/notifications" className="mobile-menu-link"
-              onClick={() => { localStorage.setItem(BELL_SEEN_KEY, new Date().toISOString()); setUnread(0) }}
-              style={{color:pathname==='/notifications'?'var(--gold)':'rgba(255,255,255,0.82)',fontWeight:pathname==='/notifications'?700:400}}>
-              <Bell size={17} /> Notifications
-              {unread > 0 && <span style={{marginLeft:'auto',background:'#ef4444',color:'white',borderRadius:10,padding:'1px 7px',fontSize:'0.68rem',fontWeight:900}}>{unread}</span>}
-            </Link>
-            <button className="mobile-menu-link" onClick={toggleTheme}>
-              {dark ? <Sun size={17} /> : <Moon size={17} />}
-              <span>{dark ? 'Light Mode' : 'Dark Mode'}</span>
-            </button>
-          </div>
-
-          <div style={{ margin:'12px 20px 6px', fontSize:'0.65rem', fontWeight:700, letterSpacing:'0.18em', textTransform:'uppercase', color:'rgba(255,255,255,0.35)' }}>Language</div>
-          <div style={{ padding:'0 14px 10px', display:'flex', flexWrap:'wrap', gap:6 }}>
-            {LANGUAGES.map(lang => (
-              <button key={lang.code} onClick={() => setGoogleTranslateCookie(lang.code)}
-                style={{ display:'flex', alignItems:'center', gap:5, padding:'7px 12px', borderRadius:20, border:`1.5px solid ${currentLang===lang.code?'var(--gold)':'rgba(255,255,255,0.18)'}`, background: currentLang===lang.code?'rgba(245,158,11,0.2)':'rgba(255,255,255,0.06)', color: currentLang===lang.code?'var(--gold)':'rgba(255,255,255,0.75)', fontFamily:'var(--font-body)', fontSize:'0.78rem', fontWeight: currentLang===lang.code?700:400, cursor:'pointer' }}>
-                <span>{lang.flag}</span>{lang.label}
-              </button>
-            ))}
-          </div>
-
-
-        </nav>
-        <div style={{padding:'16px 20px 32px',borderTop:'1px solid rgba(255,255,255,0.08)'}}>
-          {user ? (
-            <div>
-              <Link to="/profile" style={{display:'flex',alignItems:'center',gap:10,marginBottom:10,textDecoration:'none'}}>
-                <div style={{width:34,height:34,borderRadius:'50%',background:'linear-gradient(135deg,var(--brand-base),var(--gold))',display:'flex',alignItems:'center',justifyContent:'center',color:'white',fontWeight:900,fontSize:'0.9rem',flexShrink:0,overflow:'hidden'}}>
-                  {profile?.avatar_url ? <img src={profile.avatar_url} alt="" style={{width:34,height:34,borderRadius:'50%',objectFit:'cover'}} /> : initials}
-                </div>
-                <div>
-                  <div style={{color:'white',fontSize:'0.85rem',fontWeight:700}}>{profile?.display_name||profile?.full_name}</div>
-                  <div style={{color:'rgba(255,255,255,0.4)',fontSize:'0.7rem'}}>View Profile →</div>
-                </div>
-              </Link>
-              <button onClick={signOut} style={{width:'100%',padding:'11px',borderRadius:10,border:'1px solid rgba(255,255,255,0.15)',background:'transparent',color:'rgba(255,255,255,0.6)',cursor:'pointer',fontFamily:'var(--font-body)',fontSize:'0.85rem'}}>Sign Out</button>
-            </div>
-          ) : (
-            <Link to="/timeline" className="btn btn-gold" style={{width:'100%',justifyContent:'center',padding:'12px'}}><Globe size={16} /> Join Community</Link>
-          )}
-          <Link to="/admin" style={{display:'block',textAlign:'center',marginTop:12,color:'rgba(255,255,255,0.25)',fontSize:'0.7rem'}}>Admin Panel</Link>
-          <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
-            <AppDownloadBanner compact />
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Bottom Navigation Bar (5 Native Tabs) */}
-      <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
-        {[
-          { to:'/',         Icon: Home,     label:'Home' },
-          { to:'/read',    Icon: BookOpen, label:'Read' },
-          { to:'/studio',  Icon: Clapperboard, label:'Watch' },
-          { to:'/timeline', Icon: Globe,    label:'Community' },
-        ].map(({ to, Icon, label }) => {
-          const active = pathname === to
-          return (
-            <Link
-              key={to}
-              to={to}
-              className="mobile-bottom-item"
-              style={{
-                color: active ? (dark ? 'var(--gold)' : 'var(--brand-mid)') : 'var(--text-light)',
-                fontWeight: active ? 800 : 500,
-              }}
-            >
-              <Icon size={20} strokeWidth={active ? 2.4 : 1.9} />
-              <span style={{ fontSize:'0.65rem', letterSpacing:'0.02em' }}>{label}</span>
-            </Link>
-          )
-        })}
-        <button
-          onClick={() => setMenuOpen(true)}
-          className="mobile-bottom-item"
-          style={{
-            color: menuOpen ? (dark ? 'var(--gold)' : 'var(--brand-mid)') : 'var(--text-light)',
-            fontWeight: menuOpen ? 800 : 500,
-            background:'none', border:'none', cursor:'pointer', fontFamily:'var(--font-body)',
-          }}
-        >
-          <Menu size={20} strokeWidth={menuOpen ? 2.4 : 1.9} />
-          <span style={{ fontSize:'0.65rem', letterSpacing:'0.02em' }}>More</span>
-        </button>
-      </nav>
-
       <style>{`
         @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-        .mobile-menu-grid {
-          display:grid;
-          grid-template-columns:repeat(2,minmax(0,1fr));
-          gap:6px;
-          padding:8px 14px;
-        }
-        .mobile-menu-link {
-          min-width:0;
-          min-height:40px;
-          display:flex;
-          align-items:center;
-          gap:8px;
-          padding:8px 10px;
-          border:1px solid rgba(255,255,255,0.08);
-          border-radius:9px;
-          color:rgba(255,255,255,0.82);
-          background:rgba(255,255,255,0.035);
-          font:500 0.82rem var(--font-body);
-          text-decoration:none;
-          text-align:left;
-          line-height:1.2;
-        }
-        .mobile-menu-link svg { flex-shrink:0; }
-        .mobile-more-grid { padding-top:5px; }
-        .mobile-resource-link { min-height:38px; gap:7px; font-size:0.76rem; }
-        .mobile-offline-tag {
-          margin-left:auto;
-          display:inline-flex;
-          align-items:center;
-          gap:3px;
-          color:var(--brand-light);
-          font-size:0.58rem;
-          font-weight:700;
-          flex-shrink:0;
-        }
-        .mobile-menu-grid > a[href="/live"] {
-          padding:8px 10px;
-          border:1px solid rgba(255,255,255,0.08);
-          border-radius:9px;
-          background:rgba(255,255,255,0.035);
-          font-size:0.82rem;
-        }
-        .mobile-bottom-nav {
-          display: none;
-          position: fixed;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          z-index: 998;
-          height: 62px;
-          background: var(--white, white);
-          border-top: 1px solid rgba(0,0,0,0.08);
-          box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
-          grid-template-columns: repeat(5, 1fr);
-          align-items: center;
-          padding-bottom: env(safe-area-inset-bottom, 0px);
-        }
-        [data-theme="dark"] .mobile-bottom-nav {
-          background: rgba(10,38,18,0.96);
-          border-top-color: rgba(255,255,255,0.1);
-        }
-        .mobile-bottom-item {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 3px;
-          text-decoration: none;
-          height: 100%;
-          transition: color 0.15s;
-        }
         @media(max-width:960px){
           .desktop-nav{display:none!important;}
-          .mobile-bottom-nav{display:grid!important;}
-          body{padding-bottom:62px;}
         }
         @media(min-width:961px){
-          .mobile-bottom-nav{display:none!important;}
         }
       `}</style>
     </>
