@@ -41,15 +41,17 @@ function setGoogleTranslateCookie(lang) {
 }
 
 const NAV_LINKS = [
-  { to:'/',               label:'Home',         Icon: Home },
-  { to:'/events',         label:'Events',       Icon: Calendar },
-  { to:'/about',          label:'About',        Icon: Info },
-  { to:'/gallery',        label:'Gallery',      Icon: ImageIcon },
-  { to:'/sabbath-school', label:'Sabbath',      Icon: BookOpen },
-  { to:'/find-church',    label:'Find Church',  Icon: Church },
-  { to:'/prayer-wall',    label:'Prayer Wall',  Icon: HeartHandshake },
-  { to:'/contact',        label:'Contact',      Icon: Phone },
-  { to:'/newsletter#subscribe', label:'The Chronicle', Icon: Newspaper },
+  { to:'/',                    label:'Home',       Icon: Home },
+  { to:'/sermons',             label:'Sermons',    Icon: Clapperboard },
+  { to:'/events',              label:'Events',     Icon: Calendar },
+  { to:'/about',               label:'About',      Icon: Info },
+  { to:'/blog',                label:'Blog',       Icon: FileText },
+  { to:'/newsletter#subscribe',label:'The Chronicle', Icon: Newspaper },
+  { to:'/bible',               label:'Bible',      Icon: BookOpen },
+  { to:'/hymnal',              label:'Hymnal',     Icon: Music },
+  { to:'/devotional',          label:'Devotional', Icon: Sunrise },
+  { to:'/timeline',            label:'Timeline',   Icon: Globe },
+  { to:'/gallery',             label:'Gallery',    Icon: ImageIcon },
 ]
 
 const OFFLINE_LINKS = [
@@ -374,15 +376,7 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div style={{margin:'10px 20px 5px',fontSize:'0.62rem',fontWeight:700,letterSpacing:'0.16em',textTransform:'uppercase',color:'rgba(255,255,255,0.35)'}}>More & Offline Resources</div>
-          <div className="mobile-menu-grid mobile-more-grid">
-            {OFFLINE_LINKS.map(({to,label,Icon})=>(
-              <Link key={to} to={to} className="mobile-menu-link mobile-resource-link" style={{color:pathname===to?'var(--gold)':'rgba(255,255,255,0.75)',fontWeight:pathname===to?700:400}}>
-                <Icon size={16} /> <span>{label}</span>
-                <span className="mobile-offline-tag"><CheckCircle2 size={10} /> Offline</span>
-              </Link>
-            ))}
-          </div>
+
         </nav>
         <div style={{padding:'16px 20px 32px',borderTop:'1px solid rgba(255,255,255,0.08)'}}>
           {user ? (
