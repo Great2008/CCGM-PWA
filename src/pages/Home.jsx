@@ -113,255 +113,138 @@ export default function Home() {
 
   return (
     <>
-      <SEO
-        title="Home"
-        description="Welcome to CCG World — Christian Church Of God Mission. Access Bible, Hymnal, Daily Devotionals, Sermons, Live Services, Sabbath School and more."
-        path="/"
-      />
-      {hp.announcement?.show && hp.announcement?.text && (
-        <div style={{ background:'var(--gold)',color:'var(--green-deep)',textAlign:'center',padding:'12px 20px',fontSize:'0.9rem',fontWeight:700,lineHeight:1.5,position:'fixed',top:0,left:0,right:0,zIndex:2000 }}>
-          {hp.announcement.text}
-        </div>
-      )}
+      <SEO title="Home" description="Welcome to CCG World — Christian Church Of God Mission. Worship, read the Word, connect with the church family and access Lampstand." path="/" />
+      {hp.announcement?.show && hp.announcement?.text && <div style={{background:'var(--gold)',color:'var(--green-deep)',textAlign:'center',padding:'12px 20px',fontWeight:700}}>{hp.announcement.text}</div>}
 
-      {/* HERO */}
-      <section style={{
-        minHeight:'100vh',
-        background:`url("${heroImg}") center/cover no-repeat #0a2612`,
-        display:'flex',alignItems: poster ? 'flex-end' : 'center',justifyContent:'center',
-        textAlign:'center',padding: poster ? '120px 20px 90px' : 'clamp(230px,33vh,310px) 20px 80px',
-        position:'relative',overflow:'hidden',
-        marginTop: hp.announcement?.show ? 44 : 0,
+      {/* Keep the live site's greeting image, date/message behaviour, colours and Nigeria-time schedule unchanged. */}
+      <section className="artifact-greeting" style={{
+        minHeight:'100vh',background:'url("' + heroImg + '") center/cover no-repeat #0a2612',
+        display:'flex',alignItems:poster?'flex-end':'center',justifyContent:'center',textAlign:'center',
+        padding:poster?'120px 20px 90px':'clamp(230px,33vh,310px) 20px 80px',position:'relative',overflow:'hidden',
+        marginTop:hp.announcement?.show?44:0,
       }}>
-        {cardMode && <div style={{position:'absolute',top:0,left:0,right:0,height:150,background:'linear-gradient(to bottom,rgba(8,28,18,0.55),rgba(8,28,18,0))',pointerEvents:'none'}} />}
-        <div style={{position:'absolute',right:'-2%',bottom:'2%',fontSize:'clamp(8rem,20vw,22rem)',color:cardMode?'transparent':'rgba(255,255,255,0.04)',lineHeight:1,pointerEvents:'none',userSelect:'none'}}>✝</div>
+        <div style={{position:'absolute',top:0,left:0,right:0,height:150,background:'linear-gradient(to bottom,rgba(8,28,18,.55),rgba(8,28,18,0))',pointerEvents:'none'}} />
+        <div style={{position:'absolute',right:'-2%',bottom:'2%',fontSize:'clamp(8rem,20vw,22rem)',color:'transparent',lineHeight:1,pointerEvents:'none'}}>✝</div>
         <div style={{position:'relative',maxWidth:780,width:'100%'}}>
-            {!poster && <div style={{margin:'0 auto 40px',maxWidth:600}}>
-              <div style={{fontFamily:'var(--font-body)',fontWeight:900,fontSize:'clamp(2.6rem,11vw,4.6rem)',color:tc,lineHeight:1.1,marginBottom:14,textShadow:glow}}>{watDate(now)}</div>
-              {dayMessage && <div style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'clamp(1.05rem,3.7vw,1.6rem)',color:tc,lineHeight:1.5,textShadow:glow}}>{dayMessage}</div>}
-            </div>}
-          <div className="hero-ctas" style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
+          {!poster && <div style={{margin:'0 auto 40px',maxWidth:600}}>
+            <div style={{fontWeight:900,fontSize:'clamp(2.6rem,11vw,4.6rem)',color:tc,lineHeight:1.1,marginBottom:14,textShadow:glow}}>{watDate(now)}</div>
+            {dayMessage && <div style={{fontWeight:700,fontSize:'clamp(1.05rem,3.7vw,1.6rem)',color:tc,lineHeight:1.5,textShadow:glow}}>{dayMessage}</div>}
+          </div>}
+          <div className="artifact-hero-actions">
             <Link to="/sermons" className="btn btn-gold">🎙 Latest Sermon</Link>
-            <Link to={hp.hero.ctaLink||'/events'} className="btn btn-outline-white" style={cardMode ? {background:'rgba(255,255,255,0.92)',color:'#1f3a2a',borderColor:'rgba(255,255,255,0.92)'} : undefined}>{hp.hero.ctaText}</Link>
+            <Link to={hp.hero.ctaLink||'/events'} className="btn btn-outline-white artifact-hero-secondary">{hp.hero.ctaText}</Link>
           </div>
-
-          {/* Programme Banner — shown only when an active programme exists */}
-          {activeProg && (
-            <Link to="/programme" style={{ textDecoration:'none', display:'block', marginTop:28 }}>
-              <div
-                style={{
-                  background:'linear-gradient(135deg,rgba(180,83,9,0.88),rgba(217,119,6,0.82))',
-                  backdropFilter:'blur(12px)',
-                  border:'1px solid rgba(251,191,36,0.45)',
-                  borderRadius:16, padding:'16px 22px',
-                  display:'flex', alignItems:'center', gap:14, flexWrap:'wrap',
-                  boxShadow:'0 8px 32px rgba(180,83,9,0.35)',
-                  transition:'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 12px 40px rgba(180,83,9,0.45)'}}
-                onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';e.currentTarget.style.boxShadow='0 8px 32px rgba(180,83,9,0.35)'}}
-              >
-                <div style={{fontSize:'1.8rem',flexShrink:0,animation:'softPulse 2.5s ease-in-out infinite'}}>📅</div>
-                <div style={{flex:1,minWidth:160,textAlign:'left'}}>
-                  <div style={{fontSize:'0.65rem',fontWeight:800,color:'rgba(255,255,255,0.75)',textTransform:'uppercase',letterSpacing:'0.18em',marginBottom:3}}>
-                    ⭐ Special Event — Now On
-                  </div>
-                  <div style={{fontFamily:'var(--font-display)',fontWeight:900,color:'white',fontSize:'clamp(0.92rem,2vw,1.08rem)',lineHeight:1.2,marginBottom:activeProg.theme?4:0}}>
-                    {activeProg.title}
-                  </div>
-                  {activeProg.theme && (
-                    <div style={{color:'rgba(255,255,255,0.8)',fontStyle:'italic',fontSize:'0.8rem'}}>"{activeProg.theme}"</div>
-                  )}
-                  {activeProg.venue && (
-                    <div style={{color:'rgba(255,255,255,0.65)',fontSize:'0.75rem',marginTop:3}}>📍 {activeProg.venue}</div>
-                  )}
-                </div>
-                <div style={{background:'rgba(255,255,255,0.15)',borderRadius:30,padding:'8px 16px',color:'white',fontWeight:800,fontSize:'0.8rem',whiteSpace:'nowrap',flexShrink:0}}>
-                  View Programme →
-                </div>
-              </div>
-            </Link>
-          )}
-          <div style={{marginTop:48,display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',alignItems:'center'}}>
-            {isLive ? (
-              <Link to="/live" style={{display:'inline-flex',alignItems:'center',gap:10,background:'#dc2626',border:'none',borderRadius:40,padding:'10px 24px',textDecoration:'none',animation:'pulse 1.5s infinite'}}>
-                <span style={{width:8,height:8,borderRadius:'50%',background: 'var(--white, white)',display:'inline-block'}} />
-                <span style={{color:'white',fontSize:'0.88rem',fontWeight:900}}>🔴 We Are Live — Watch Now</span>
-              </Link>
-            ) : (
-              <div style={{display:'inline-flex',alignItems:'center',gap:10,background:cardMode?'rgba(15,40,28,0.82)':'rgba(255,255,255,0.12)',backdropFilter:'blur(8px)',border:'1px solid rgba(255,255,255,0.2)',borderRadius:40,padding:'10px 24px'}}>
-                <span style={{width:8,height:8,borderRadius:'50%',background:'#ff4444',animation:'pulse 1.5s infinite',display:'inline-block'}} />
-                <span style={{color:'white',fontSize:'0.88rem',fontWeight:700}}>🌟 Divine Service every Saturday</span>
-              </div>
-            )}
-            <Link to="/live" style={{display:'inline-flex',alignItems:'center',gap:6,color:cardMode?'#1f3a2a':'rgba(255,255,255,0.6)',fontSize:'0.8rem',fontWeight:cardMode?700:400,textDecoration:'none',background:cardMode?'rgba(255,255,255,0.92)':'transparent',border:cardMode?'1px solid rgba(255,255,255,0.92)':'1px solid rgba(255,255,255,0.15)',borderRadius:30,padding:'8px 18px'}}>
-              📡 View Schedule
-            </Link>
+          {activeProg && <Link to="/programme" className="artifact-programme">
+            <span style={{fontSize:'1.8rem'}}>📅</span><span style={{flex:1,minWidth:150}}><small>⭐ Special Event — Now On</small><strong>{activeProg.title}</strong>{activeProg.theme&&<em>“{activeProg.theme}”</em>}{activeProg.venue&&<small>📍 {activeProg.venue}</small>}</span><b>View Programme →</b>
+          </Link>}
+          <div className="artifact-greeting-status">
+            {isLive ? <Link to="/live" className="artifact-live">🔴 We Are Live — Watch Now</Link> : <span className="artifact-service"><i /> 🌟 Divine Service every Saturday</span>}
+            <Link to="/live" className="artifact-schedule">📡 View Schedule</Link>
           </div>
         </div>
-        <div style={{position:'absolute',bottom:28,left:'50%',transform:'translateX(-50%)',color:cardMode?tc:'rgba(255,255,255,0.45)',fontSize:'0.72rem',letterSpacing:'0.18em',textTransform:'uppercase',display:poster?'none':'flex',flexDirection:'column',alignItems:'center',gap:6}}>
-          <span>Scroll</span><span style={{animation:'bounce 2s infinite'}}>↓</span>
-        </div>
+        {!poster&&<div className="artifact-scroll">Scroll <span>↓</span></div>}
       </section>
 
-      {/* SERVICE TIMES */}
-      <section style={{background:'var(--green-pale)',padding:'clamp(40px,6vw,70px) 5%'}}>
-        <div className="container">
-          <div style={{textAlign:'center',marginBottom:32}}>
-            <span className="section-label">Join Us</span>
-            <h2 className="section-title">Weekly Programs</h2>
-            <div className="section-divider" style={{margin:'0 auto'}} />
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(130px,1fr))',gap:12}}>
-            {hp.serviceTimes.map(({icon,day,name,time})=>(
-              <div key={day} style={{
-                background:'var(--white, white)',borderRadius:14,padding:'18px 12px',textAlign:'center',
-                borderTop:`4px solid ${day==='Saturday'?'var(--gold)':'var(--green-mid)'}`,
-                boxShadow:'var(--shadow-sm)',transition:'transform 0.2s',
-              }}
-              onMouseEnter={e=>e.currentTarget.style.transform='translateY(-4px)'}
-              onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
-                <div style={{fontSize:'1.5rem',marginBottom:8}}>{icon||'✝'}</div>
-                <div style={{fontWeight:900,fontSize:'0.68rem',letterSpacing:'0.1em',textTransform:'uppercase',color:day==='Saturday'?'var(--gold-deep)':'var(--green-mid)',marginBottom:4}}>{day}</div>
-                <div style={{fontFamily:'var(--font-display)',fontSize:'0.88rem',color:'var(--green-deep)',fontWeight:700,lineHeight:1.3,marginBottom:time?4:0}}>{name}</div>
-                {time&&<div style={{fontSize:'0.75rem',color:'var(--text-light)'}}>{time}</div>}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* LATEST SERMON */}
-      {latestSermon && (
-        <section style={{background:'linear-gradient(135deg,var(--brand-deep),var(--brand-mid))',padding:'clamp(60px,8vw,90px) 5%'}}>
-          <div className="container">
-            <div className="sermon-grid">
-              <div>
-                <span className="section-label" style={{color:'var(--green-light)'}}>Latest Message</span>
-                <h2 className="section-title" style={{color:'white'}}>{latestSermon.title}</h2>
-                <div className="section-divider" style={{background:'linear-gradient(90deg,var(--green-light),var(--gold))'}} />
-                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:16,flexWrap:'wrap'}}>
-                  {latestSermon.series && <span className="tag" style={{background:'rgba(255,255,255,0.12)',color:'var(--gold)'}}>{latestSermon.series}</span>}
-                  <span style={{fontSize:'0.8rem',color:'rgba(255,255,255,0.55)'}}>{latestSermon.date}</span>
-                </div>
-                {latestSermon.description && <p style={{color:'rgba(255,255,255,0.78)',lineHeight:1.8,marginBottom:12}}>{latestSermon.description}</p>}
-                {(latestSermon.scripture || latestSermon.pastor) && (
-                  <p style={{color:'var(--green-light)',fontSize:'0.88rem',fontWeight:700,marginBottom:28}}>
-                    {latestSermon.scripture && `📖 ${latestSermon.scripture}`}{latestSermon.scripture && latestSermon.pastor && ' — '}{latestSermon.pastor}
-                  </p>
-                )}
-                <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-                  <Link to="/sermons" className="btn btn-gold">▶ Watch Now</Link>
-                  <Link to="/sermons" className="btn btn-outline-white" style={{border:'1.5px solid rgba(255,255,255,0.4)',color:'white'}}>All Sermons →</Link>
-                </div>
-              </div>
-              <div style={{position:'relative'}}>
-                {latestSermon.thumbnail ? (
-                  <>
-                    <img src={latestSermon.thumbnail} alt={latestSermon.title} style={{width:'100%',borderRadius:16,boxShadow:'0 24px 60px rgba(0,0,0,0.4)'}} />
-                    <div style={{position:'absolute',inset:0,borderRadius:16,background:'rgba(10,38,18,0.3)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-                      <div style={{width:64,height:64,borderRadius:'50%',background:'rgba(255,255,255,0.95)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'1.6rem',boxShadow:'0 8px 30px rgba(0,0,0,0.3)',cursor:'pointer',transition:'transform 0.2s'}}
-                      onMouseEnter={e=>e.currentTarget.style.transform='scale(1.1)'}
-                      onMouseLeave={e=>e.currentTarget.style.transform='scale(1)'}>▶</div>
-                    </div>
-                  </>
-                ) : (
-                  <div style={{height:200,borderRadius:16,background:'rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'4rem'}}>🎙</div>
-                )}
-                {latestSermon.duration && (
-                  <div style={{position:'absolute',bottom:-14,left:-14,background:'var(--gold)',color:'var(--brand-deep)',borderRadius:10,padding:'10px 16px',fontWeight:900,fontSize:'0.82rem'}}>🎙 {latestSermon.duration}</div>
-                )}
-              </div>
-            </div>
+      <div className="artifact-home">
+        <section className="artifact-section" id="worship">
+          <div className="artifact-heading"><div><small>01 · Worship</small><h2>Come as you are,<br/><em>worship with us.</em></h2></div><Link to="/live">Explore worship →</Link></div>
+          <div className="artifact-grid four">
+            <Link to="/live" className="artifact-card"><b>◉</b><strong>Live service</strong><span>Every Saturday. Join from anywhere.</span></Link>
+            <Link to="/sermons" className="artifact-card"><b>▶</b><strong>Sermons</strong><span>Spirit-filled messages from the Christian Church Of God Mission.</span></Link>
+            <Link to="/studio" className="artifact-card"><b>♫</b><strong>Studio</strong><span>Teachings and worship videos, plus ones shared by members.</span></Link>
+            <Link to="/sabbath-school" className="artifact-card"><b>✦</b><strong>Sabbath School</strong><span>Weekly Bible lessons for adults and youth.</span></Link>
           </div>
         </section>
-      )}
 
-      {/* EVENTS */}
-      {upcomingEvents.length > 0 && (
-        <section style={{background:'var(--cream)',padding:'clamp(60px,8vw,90px) 5%'}}>
-          <div className="container">
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',marginBottom:40,flexWrap:'wrap',gap:16}}>
-              <div>
-                <span className="section-label">What's Coming Up</span>
-                <h2 className="section-title">Upcoming Events</h2>
-                <div className="section-divider" />
-              </div>
-              <Link to="/events" className="btn btn-outline-green">View All →</Link>
-            </div>
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:22}}>
-              {upcomingEvents.map(event=>(
-                <div key={event.id} className="card">
-                  {event.image_url ? (
-                    <div style={{position:'relative',overflow:'hidden',height:170}}>
-                      <img src={event.image_url} alt={event.title} style={{width:'100%',height:'100%',objectFit:'cover',transition:'transform 0.4s'}}
-                        onMouseEnter={e=>e.target.style.transform='scale(1.06)'}
-                        onMouseLeave={e=>e.target.style.transform='scale(1)'} />
-                      {event.category && <div style={{position:'absolute',top:12,left:12}}><span className="tag">{event.category}</span></div>}
-                    </div>
-                  ) : (
-                    <div style={{height:100,background:'linear-gradient(135deg,var(--brand-deep),var(--brand-mid))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'2.5rem'}}>📅</div>
-                  )}
-                  <div style={{padding:'18px 20px'}}>
-                    <div style={{display:'flex',gap:8,marginBottom:8,fontSize:'0.8rem',color:'var(--text-light)',flexWrap:'wrap'}}>
-                      {event.date && <span>📅 {event.date}</span>}
-                      {event.date && event.time && <span>·</span>}
-                      {event.time && <span>⏰ {event.time}</span>}
-                    </div>
-                    <h3 style={{fontFamily:'var(--font-display)',fontSize:'1.1rem',color:'var(--brand-deep)',marginBottom:8}}>{event.title}</h3>
-                    {event.description && <p style={{fontSize:'0.86rem',color:'var(--text-mid)',lineHeight:1.65}}>{event.description}</p>}
-                    {event.location && <div style={{marginTop:14,fontSize:'0.8rem',color:'var(--brand-mid)',fontWeight:700}}>📍 {event.location}</div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="stats-section" style={{padding:'clamp(50px,7vw,80px) 5%'}}>
-        <div className="container">
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:24,textAlign:'center'}}>
-            {hp.stats.map(s=>(
-              <div key={s.label}>
-                <div style={{fontFamily:'var(--font-display)',fontSize:'clamp(2rem,5vw,3.2rem)',fontWeight:900,color:'var(--gold)',lineHeight:1}}>{s.value}</div>
-                <div style={{fontSize:'0.82rem',color:'rgba(255,255,255,0.75)',marginTop:8}}>{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <AppDownloadBanner />
-
-      {/* CTA */}
-      <section style={{background:'var(--cream)',padding:'clamp(60px,8vw,90px) 5%',textAlign:'center'}}>
-        <div className="container" style={{maxWidth:640}}>
-          <div style={{fontSize:'2.5rem',marginBottom:16}}>✝</div>
-          <h2 style={{fontFamily:'var(--font-display)',color:'var(--green-deep)',fontSize:'clamp(1.6rem,4vw,2.4rem)',marginBottom:16}}>New Here? You're Family Already.</h2>
-          <p style={{color:'var(--text-mid)',maxWidth:480,margin:'0 auto 36px',lineHeight:1.8}}>
-            Whether you're searching for faith, returning to God, or looking for a community — our doors are always open.
+        <section
+          className="artifact-replay"
+          style={{
+            position: 'relative',
+            isolation: 'isolate',
+            overflow: 'hidden',
+            background: latestSermon?.thumbnail
+              ? `linear-gradient(90deg, rgba(5,24,12,.94) 0%, rgba(5,24,12,.76) 52%, rgba(5,24,12,.28) 100%), url("${latestSermon.thumbnail}") center/cover no-repeat`
+              : 'linear-gradient(135deg, #0a2612 0%, #166534 58%, #0b3b24 100%)',
+            color: '#fff',
+            borderRadius: 22,
+            padding: 'clamp(36px,6vw,72px)',
+            minHeight: 280,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
+            gap: 12,
+          }}
+        >
+          <small style={{ color: '#fcd34d', fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase' }}>Missed the service?</small>
+          <h2 style={{ color: '#fff', margin: 0 }}>
+            {latestSermon?.video_url
+              ? <>Watch it <em>again.</em></>
+              : latestSermon?.audio_url
+                ? <>Listen to the <em>message.</em></>
+                : <>Explore the <em>message.</em></>}
+          </h2>
+          <p style={{ color: 'rgba(255,255,255,.88)', maxWidth: 620, margin: 0 }}>
+            {latestSermon
+              ? <>{latestSermon.title}{latestSermon.preacher ? ` · ${latestSermon.preacher}` : ''}{latestSermon.duration ? ` · ${latestSermon.duration}` : ''}</>
+              : 'Catch up on recent messages and highlights from CCGM.'}
           </p>
-          <div className="hero-ctas" style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
-            <Link to="/about" className="btn btn-green">Learn About Us</Link>
-            <Link to="/contact" className="btn btn-outline-green">Get In Touch</Link>
+          {latestSermon?.video_url ? (
+            <a href={latestSermon.video_url} target="_blank" rel="noreferrer" className="btn btn-gold" style={{ marginTop: 8 }}>▶ Watch Service Replay</a>
+          ) : latestSermon?.audio_url ? (
+            <a href={latestSermon.audio_url} target="_blank" rel="noreferrer" className="btn btn-gold" style={{ marginTop: 8 }}>♫ Listen to Sermon</a>
+          ) : (
+            <Link to="/sermons" className="btn btn-gold" style={{ marginTop: 8 }}>Explore Sermon &amp; Highlights</Link>
+          )}
+        </section>
+
+        <section className="artifact-section" id="read">
+          <div className="artifact-heading"><div><small>02 · Read &amp; reflect</small><h2>The Word, <em>in your pocket.</em></h2></div><Link to="/bible">Explore resources →</Link></div>
+          <div className="artifact-grid two">
+            <Link to="/bible" className="artifact-card"><b>▤</b><strong>Bible</strong><span>King James Version, offline.</span></Link>
+            <Link to="/hymnal" className="artifact-card"><b>♫</b><strong>Hymnal</strong><span>Hymns and lyrics for worship.</span></Link>
+            <Link to="/devotional" className="artifact-card"><b>☀</b><strong>Devotional</strong><span>A word for every day.</span></Link>
+            <Link to="/newsletter" className="artifact-card"><b>▧</b><strong>The Chronicle</strong><span>Our church publication.</span></Link>
+            <Link to="/podcast" className="artifact-card"><b>✧</b><strong>A Moment a Day</strong><span>A short word of encouragement.</span></Link>
+            <Link to="/blog" className="artifact-card"><b>✎</b><strong>Blog</strong><span>News and updates.</span></Link>
           </div>
+        </section>
+
+        <section className="artifact-section" id="community">
+          <div className="artifact-heading"><div><small>03 · Community</small><h2>Stronger <em>together.</em></h2></div><Link to="/timeline">Meet the family →</Link></div>
+          <div className="artifact-grid two">
+            <Link to="/prayer-wall" className="artifact-card"><b>♡</b><strong>Prayer Wall</strong><span>Share and pray together.</span></Link>
+            <Link to="/timeline" className="artifact-card"><b>◎</b><strong>Timeline</strong><span>Connect with members.</span></Link>
+            <Link to="/events" className="artifact-card"><b>▦</b><strong>Events</strong><span>Programmes and gatherings.</span></Link>
+            <Link to="/find-church" className="artifact-card"><b>⌖</b><strong>Find a Church</strong><span>Branches near you.</span></Link>
+          </div>
+        </section>
+
+        <section className="artifact-myccg">
+          <small>My CCG</small><h2>Everything that's yours,<br/>in one place.</h2>
+          <p>Saved verses, RSVPs and tickets, your prayer requests and notifications.</p>
+          <Link to="/timeline">Sign in</Link>
+        </section>
+
+        <section className="artifact-apps">
+          <div><small>Take it with you</small><h2>Lampstand</h2><p>The KJV Bible app with audio, hymns and daily devotionals.</p><a href="https://lampstand.ccgworld.org/" target="_blank" rel="noreferrer">Explore Lampstand ↗</a></div>
+          <div className="artifact-play"><b>▣</b><strong>CCG World on Google Play</strong><span>Coming soon.</span></div>
+        </section>
+      </div>
+
+      <footer className="artifact-footer">
+        <div className="artifact-footer-brand">CCG <span>World</span></div>
+        <div className="artifact-footer-grid">
+          <div><small>Worship</small><Link to="/live">Live</Link><Link to="/sermons">Sermons</Link><Link to="/studio">Studio</Link><Link to="/sabbath-school">Sabbath School</Link></div>
+          <div><small>Read</small><Link to="/bible">Bible</Link><Link to="/hymnal">Hymnal</Link><Link to="/devotional">Devotional</Link><Link to="/newsletter">The Chronicle</Link></div>
+          <div><small>Community</small><Link to="/prayer-wall">Prayer Wall</Link><Link to="/timeline">Timeline</Link><Link to="/events">Events</Link><Link to="/find-church">Find a Church</Link></div>
+          <div><small>About</small><Link to="/about">About us</Link><Link to="/contact">Contact</Link><Link to="/guidelines">Guidelines</Link></div>
         </div>
-      </section>
+        <div>131 Ahoada Road, Omoku, Rivers State</div>
+        <div className="artifact-footer-bottom"><span>Terms of Use · Privacy Policy · Cookies</span><span>© {new Date().getFullYear()} CCG World</span></div>
+      </footer>
 
-      <style>{`
-        .sermon-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
-        @keyframes softPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.12)}}
-        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-        @media(max-width:768px){
-          .sermon-grid{grid-template-columns:1fr!important;gap:32px!important;}
-          .hero-ctas{flex-direction:column;align-items:center;}
-          .hero-ctas a{width:100%;max-width:280px;justify-content:center;}
-        }
-      `}</style>
-
-      {/* Daily Verse floating banner is now rendered globally in App.jsx */}
+      <style>{".artifact-home{max-width:1160px;margin:auto;padding:0 5% 56px;color:var(--text-dark)}.artifact-section{padding:38px 0 0}.artifact-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}.artifact-heading small,.artifact-replay>small,.artifact-myccg>small,.artifact-apps small{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#3f6b4d}.artifact-heading h2,.artifact-replay h2,.artifact-myccg h2,.artifact-apps h2{font-family:var(--font-display);font-size:clamp(1.65rem,4vw,2.3rem);line-height:1.12;margin:7px 0;color:#0a2612}.artifact-heading h2 em,.artifact-replay h2 em{font-weight:400}.artifact-heading>a{font-size:.75rem;font-weight:800;color:var(--brand-mid);white-space:nowrap}.artifact-grid{display:grid;gap:12px}.artifact-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.artifact-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.artifact-card{background:var(--white);border:1px solid #dcebdf;border-radius:16px;padding:16px;min-height:120px;display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--text-dark);box-shadow:var(--shadow-sm);transition:transform .2s}.artifact-card:hover{transform:translateY(-3px)}.artifact-card>b{font-size:1.25rem;color:var(--brand-mid);margin-bottom:5px}.artifact-card>strong{font-family:var(--font-display);font-size:1rem}.artifact-card>span{font-size:.75rem;line-height:1.45;color:var(--text-light)}.artifact-replay{margin:28px 0 0;background:#0a2612;color:white;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px}.artifact-replay>small{color:#fcd34d}.artifact-replay h2{color:white;margin:0}.artifact-replay p{font-size:.85rem;color:#dcebdf;margin:0 0 5px}.artifact-replay>a,.artifact-myccg>a{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:0 22px;border-radius:30px;background:#f59e0b;color:#0a2612;text-decoration:none;font-size:.85rem;font-weight:800;align-self:flex-start}.artifact-myccg{margin-top:32px;border:2px solid #f59e0b;background:#fffbeb;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}.artifact-myccg>small{color:#92400e}.artifact-myccg h2{font-size:1.55rem}.artifact-myccg p{font-size:.88rem;line-height:1.55;color:#3f2d0a;margin:0}.artifact-myccg>a{background:#0a2612;color:white}.artifact-apps{margin-top:28px;background:var(--white);border:1px solid #dcebdf;border-radius:18px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:20px}.artifact-apps h2{margin:5px 0;font-size:1.7rem}.artifact-apps p{font-size:.82rem;color:var(--text-mid);margin:0 0 8px}.artifact-apps a{font-size:.8rem;color:var(--brand-mid);font-weight:800}.artifact-play{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:.75rem;color:var(--text-mid)}.artifact-play>b{font-size:1.5rem;color:var(--brand-mid)}.artifact-play>strong{color:var(--text-dark)}.artifact-footer{background:#0a2612;color:#dcebdf;padding:30px 5%;display:flex;flex-direction:column;gap:18px}.artifact-footer-brand{font:900 1.45rem var(--font-display);color:white}.artifact-footer-brand span{color:#f59e0b}.artifact-footer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;font-size:.8rem;line-height:1.9}.artifact-footer-grid small{display:block;color:#fcd34d;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.artifact-footer-grid a{display:block;color:#dcebdf;text-decoration:none}.artifact-footer-bottom{border-top:1px solid rgba(255,255,255,.15);padding-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.7rem;color:#b9d6c3}.artifact-greeting-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.artifact-hero-secondary{background:rgba(255,255,255,.92)!important;color:#1f3a2a!important;border-color:rgba(255,255,255,.92)!important}.artifact-programme{display:flex;align-items:center;gap:13px;text-align:left;text-decoration:none;color:white;background:linear-gradient(135deg,rgba(180,83,9,.88),rgba(217,119,6,.82));border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:15px 18px;margin-top:24px}.artifact-programme small,.artifact-programme strong,.artifact-programme em{display:block}.artifact-programme small{font-size:.65rem;color:rgba(255,255,255,.8)}.artifact-programme strong{font-family:var(--font-display);font-size:1rem}.artifact-programme em{font-size:.8rem;color:rgba(255,255,255,.8)}.artifact-programme>b{font-size:.75rem;white-space:nowrap}.artifact-greeting-status{margin-top:38px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.artifact-service,.artifact-live,.artifact-schedule{display:inline-flex;align-items:center;gap:8px;border-radius:30px;padding:10px 17px;text-decoration:none;font-size:.78rem;font-weight:800}.artifact-service{background:rgba(15,40,28,.82);color:white}.artifact-service i{width:8px;height:8px;background:#ff4444;border-radius:50%}.artifact-live{background:#dc2626;color:white}.artifact-schedule{background:rgba(255,255,255,.92);color:#1f3a2a}.artifact-scroll{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:.16em;color:rgba(255,255,255,.65)}.artifact-scroll span{display:block;text-align:center}.artifact-home a:focus-visible,.artifact-footer a:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}@media(max-width:850px){.artifact-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.artifact-home{padding:0 20px 42px}.artifact-greeting-actions{flex-direction:column;align-items:center}.artifact-greeting-actions a{width:100%;max-width:280px;justify-content:center}.artifact-greeting-status{flex-direction:column;align-items:center}.artifact-service,.artifact-live,.artifact-schedule{width:100%;max-width:280px;justify-content:center}.artifact-programme{align-items:flex-start}.artifact-programme>b{display:none}.artifact-section{padding-top:34px}.artifact-heading{align-items:flex-start}.artifact-heading h2{font-size:1.55rem}.artifact-heading>a{font-size:.67rem;margin-top:20px}.artifact-grid.four,.artifact-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.artifact-card{padding:14px;min-height:118px}.artifact-card>strong{font-size:.92rem}.artifact-card>span{font-size:.68rem}.artifact-replay{padding:20px}.artifact-replay>a,.artifact-myccg>a{width:100%;align-self:stretch}.artifact-apps{align-items:flex-start;flex-direction:column}.artifact-play{flex-direction:row;text-align:left}.artifact-footer{padding:28px 20px}.artifact-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}[data-theme='dark'] .artifact-card,[data-theme='dark'] .artifact-apps{background:var(--white);border-color:#304534}[data-theme='dark'] .artifact-card>span,[data-theme='dark'] .artifact-apps p{color:var(--text-mid)}[data-theme='dark'] .artifact-myccg{background:#292315;border-color:#8a682c}[data-theme='dark'] .artifact-myccg h2{color:#f6e7bf}[data-theme='dark'] .artifact-myccg p{color:#e8d9b5}"}</style>
     </>
   )
 }
