@@ -1,0 +1,123 @@
+/* Shared CCG World editorial design layer.
+   Applies to interior routes only; the homepage hero/greeting remains untouched. */
+
+.ccg-page-content:not(:has(.artifact-home)) {
+  background: var(--off-white);
+  color: var(--text-dark);
+}
+
+.ccg-page-content:not(:has(.artifact-home)) h1,
+.ccg-page-content:not(:has(.artifact-home)) h2,
+.ccg-page-content:not(:has(.artifact-home)) h3 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ccg-page-content:not(:has(.artifact-home)) .section-label {
+  color: var(--gold-deep);
+  letter-spacing: .2em;
+  font-size: .68rem;
+}
+
+.ccg-page-content:not(:has(.artifact-home)) .section-title {
+  color: var(--brand-deep);
+  line-height: 1.12;
+}
+
+.ccg-page-content:not(:has(.artifact-home)) .section-divider {
+  height: 3px;
+  width: 44px;
+  border-radius: 2px;
+}
+
+/* Photo-led page mastheads: keep each page's own image and copy, refine its finish. */
+.ccg-page-content:not(:has(.artifact-home)) > div[style*="linear-gradient"],
+.ccg-page-content:not(:has(.artifact-home)) > div > div[style*="linear-gradient"],
+.ccg-page-content:not(:has(.artifact-home)) > div > div > div[style*="linear-gradient"] {
+  background-position: center !important;
+  background-size: cover !important;
+  isolation: isolate;
+}
+
+/* Shared card language across sermons, events, community, reading and directory pages. */
+.ccg-page-content:not(:has(.artifact-home)) .card,
+.ccg-page-content:not(:has(.artifact-home)) [style*="border-radius: 18px"][style*="box-shadow"],
+.ccg-page-content:not(:has(.artifact-home)) [style*="borderRadius: 18"][style*="boxShadow"] {
+  border-color: rgba(22, 75, 42, .12);
+  box-shadow: 0 5px 22px rgba(10, 38, 18, .065);
+}
+
+.ccg-page-content:not(:has(.artifact-home)) .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(10, 38, 18, .11);
+}
+
+.ccg-page-content:not(:has(.artifact-home)) img:not([alt=""]) {
+  image-rendering: auto;
+}
+
+.ccg-page-content:not(:has(.artifact-home)) input,
+.ccg-page-content:not(:has(.artifact-home)) textarea,
+.ccg-page-content:not(:has(.artifact-home)) select {
+  accent-color: var(--brand-mid);
+}
+
+.ccg-page-content:not(:has(.artifact-home)) :is(button, a).btn,
+.ccg-page-content:not(:has(.artifact-home)) .btn {
+  letter-spacing: .045em;
+}
+
+/* Warm, restrained surfaces in dark mode. */
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) {
+  background: var(--off-white);
+  color: var(--text-dark);
+}
+
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) .section-title,
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) h2[style*="brand-deep"],
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) h3[style*="brand-deep"] {
+  color: #e5f1e8 !important;
+}
+
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) .card,
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) [style*="border-radius: 18px"][style*="box-shadow"],
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) [style*="borderRadius: 18"][style*="boxShadow"] {
+  background-color: #14231a !important;
+  border-color: #2b4934 !important;
+  color: #e5f1e8;
+  box-shadow: 0 8px 26px rgba(0,0,0,.18);
+}
+
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) input,
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) textarea,
+[data-theme="dark"] .ccg-page-content:not(:has(.artifact-home)) select {
+  background-color: #17251c;
+  border-color: #35513d;
+  color: #e5f1e8;
+}
+
+@media (max-width: 768px) {
+  .ccg-page-content:not(:has(.artifact-home)) .section-pad {
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
+
+  .ccg-page-content:not(:has(.artifact-home)) .container {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .ccg-page-content:not(:has(.artifact-home)) img {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccg-page-content:not(:has(.artifact-home)) *,
+  .ccg-page-content:not(:has(.artifact-home)) *::before,
+  .ccg-page-content:not(:has(.artifact-home)) *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
