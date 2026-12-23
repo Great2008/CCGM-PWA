@@ -48,6 +48,7 @@ const Read           = lazy(() => import('./pages/Read'))
 const Verify         = lazy(() => import('./pages/Verify'))
 const Programme      = lazy(() => import('./pages/Programme'))
 const Ticket          = lazy(() => import('./pages/Ticket'))
+const Legal           = lazy(() => import('./pages/Legal'))
 
 function AppInner() {
   const { user } = useAuth()
@@ -112,6 +113,9 @@ function AppInner() {
           <Route path="/ticket"           element={<Ticket />} />
           <Route path="/meal-ticket"      element={<LegacyTicketRedirect />} />
           <Route path="/guidelines"       element={<Guidelines />} />
+          <Route path="/terms"            element={<Legal />} />
+          <Route path="/privacy"          element={<Legal />} />
+          <Route path="/cookies"          element={<Legal />} />
           <Route path="*"                 element={<NotFound />} />
         </Routes>
         </Suspense>
