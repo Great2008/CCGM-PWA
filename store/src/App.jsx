@@ -277,9 +277,13 @@ function ModeratorsWorkspace({ session, products, access }) {
     if(!canManage){setError('Only a Store super administrator can manage moderator accounts.');return}
     if(scope!=='all'&&!productId){setError('Choose a product or event for this assignment.');return}
     setSaving(true);setError('');setNotice('')
-    const {data:user,error:userError}=await supabase.from('profiles').select('id,email').eq('email',email.trim().toLowerCase()).maybeSingle()
+    const {data:user,error:userError}=await supabase.from('profiles').select('id,email,role').eq('email',email.trim().toLowerCase()).maybeSingle()
     if(userError||!user){setError(userError?.message||'No CCG WORLD account was found with that email. The person must register or sign in to CCG WORLD first.');setSaving(false);return}
     if(user.id===session.user.id){setError('You cannot assign yourself as a moderator.');setSaving(false);return}
+    if(['admin','super_admin'].includes(user.role)){setError('This account already has CCG WORLD administrator privileges and cannot be converted into a Store moderator.');setSaving(false);return}
+    const {data:existingStaff,error:existingError}=await supabase.from('store_staff').select('role').eq('user_id',user.id).maybeSingle()
+    if(existingError){setError(existingError.message);setSaving(false);return}
+    if(existingStaff&&existingStaff.role!=='moderator'){setError('This account already has a different Store staff role. Its privileges have not been changed.');setSaving(false);return}
     const {error:staffError}=await supabase.from('store_staff').upsert({user_id:user.id,role:'moderator',is_active:true,updated_at:new Date().toISOString()},{onConflict:'user_id'})
     if(staffError){setError(staffError.message);setSaving(false);return}
     const {error:clearError}=await supabase.from('store_moderator_assignments').delete().eq('moderator_id',user.id)
