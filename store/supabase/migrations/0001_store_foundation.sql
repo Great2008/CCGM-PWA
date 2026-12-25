@@ -115,12 +115,7 @@ create table if not exists public.store_order_items (
   quantity integer not null check (quantity > 0),
   line_total numeric(12,2) not null check (line_total >= 0),
   entitlement_split integer[] not null default '{}',
-  created_at timestamptz not null default now(),
-  constraint split_total_matches_quantity check (
-    cardinality(entitlement_split) = 0 or
-    (array_position(entitlement_split, 0) is null and array_position(entitlement_split, null) is null and
-     (select coalesce(sum(x),0) from unnest(entitlement_split) x) = quantity)
-  )
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.store_payments (
@@ -219,7 +214,7 @@ $$;
 
 create or replace function public.store_can_moderate_product(target_product uuid)
 returns boolean language sql stable security definer set search_path = public
-as $$
+as $
   select public.store_is_staff(array['super_admin','store_admin']) or exists (
     select 1
     from public.store_staff s
@@ -228,7 +223,17 @@ as $$
       and s.is_active and s.role = 'moderator'
       and (a.scope_type = 'all' or a.product_id = target_product)
   );
-$$;
+$;
+
+create or replace function public.store_can_access_order(target_order uuid)
+returns boolean language sql stable security definer set search_path = public
+as $
+  select public.store_is_staff() or exists (
+    select 1 from public.store_order_items oi
+    where oi.order_id = target_order
+      and public.store_can_moderate_product(oi.product_id)
+  );
+$;
 
 alter table public.store_categories enable row level security;
 alter table public.store_products enable row level security;
@@ -254,12 +259,7 @@ create policy "Staff reads staff roster" on public.store_staff for select using 
 create policy "Super admins manage staff" on public.store_staff for all using (public.store_is_staff(array['super_admin'])) with check (public.store_is_staff(array['super_admin']));
 create policy "Staff manages assignments" on public.store_moderator_assignments for all using (public.store_is_staff()) with check (public.store_is_staff());
 create policy "Customers read own orders" on public.store_orders for select using (customer_id = auth.uid());
-create policy "Staff and assigned moderators read orders" on public.store_orders for select using (
-  public.store_is_staff() or exists (
-    select 1 from public.store_order_items oi
-    where oi.order_id = id and public.store_can_moderate_product(oi.product_id)
-  )
-);
+create policy "Staff and assigned moderators read orders" on public.store_orders for select using (public.store_can_access_order(id));
 create policy "Staff reads order items" on public.store_order_items for select using (
   public.store_is_staff() or exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid())
   or public.store_can_moderate_product(product_id)
