@@ -31,5 +31,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Check Vercel API syntax
+        run: node --check api/store.js
       - name: Build storefront
         run: npm run build
