@@ -37,7 +37,8 @@ npm run preview
 - Administrators can create, edit, publish, archive and feature listings, set prices and inventory, and configure presale deposits and product fulfilment options.
 - Moderators use `/moderator` to search tickets and collection vouchers by entitlement code, holder, purchaser, order reference or product name.
 - Verification is assignment-scoped in PostgreSQL. Collection vouchers support partial collection; event tickets can be admitted only once.
-- Customers use `/account` to request a passwordless email sign-in link and view purchases associated with that verified email, including receipts and issued entitlement codes.
+- Customers use `/account` to request a passwordless email sign-in link and view purchases associated with that verified email, including receipts, issued entitlement codes and QR codes.
+- Add `https://store.ccgworld.org/account` to Supabase Auth's allowed redirect URLs. Keep the existing project Site URL unchanged if other CCG WORLD apps rely on it.
 - The database remains the authority: client-side role checks only control presentation; RLS and restricted RPC functions enforce access.
 
 ## Current implementation stage
