@@ -203,37 +203,52 @@ create index if not exists store_entitlements_order_item_idx on public.store_ent
 create index if not exists store_entitlements_status_idx on public.store_entitlements(status);
 create index if not exists store_moderator_assignments_user_idx on public.store_moderator_assignments(moderator_id);
 
-create or replace function public.store_is_staff(allowed_roles text[] default array['super_admin','store_admin'])
-returns boolean language sql stable security definer set search_path = public
+create schema if not exists store_private;
+revoke all on schema store_private from public, anon;
+grant usage on schema store_private to authenticated;
+
+create or replace function store_private.is_staff(allowed_roles text[] default array['super_admin','store_admin'])
+returns boolean language sql stable security definer set search_path = ''
 as $$
-  select exists (
+  select auth.uid() is not null and exists (
     select 1 from public.store_staff s
     where s.user_id = auth.uid() and s.is_active and s.role = any(allowed_roles)
   );
 $$;
 
-create or replace function public.store_can_moderate_product(target_product uuid)
-returns boolean language sql stable security definer set search_path = public
-as $
-  select public.store_is_staff(array['super_admin','store_admin']) or exists (
-    select 1
-    from public.store_staff s
-    join public.store_moderator_assignments a on a.moderator_id = s.user_id
-    where s.user_id = auth.uid()
-      and s.is_active and s.role = 'moderator'
-      and (a.scope_type = 'all' or a.product_id = target_product)
+create or replace function store_private.can_moderate_product(target_product uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select auth.uid() is not null and (
+    store_private.is_staff(array['super_admin','store_admin']) or exists (
+      select 1
+      from public.store_staff s
+      join public.store_moderator_assignments a on a.moderator_id = s.user_id
+      where s.user_id = auth.uid()
+        and s.is_active and s.role = 'moderator'
+        and (a.scope_type = 'all' or a.product_id = target_product)
+    )
   );
-$;
+$$;
 
-create or replace function public.store_can_access_order(target_order uuid)
-returns boolean language sql stable security definer set search_path = public
-as $
-  select public.store_is_staff() or exists (
-    select 1 from public.store_order_items oi
-    where oi.order_id = target_order
-      and public.store_can_moderate_product(oi.product_id)
+create or replace function store_private.can_access_order(target_order uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select auth.uid() is not null and (
+    store_private.is_staff() or exists (
+      select 1 from public.store_order_items oi
+      where oi.order_id = target_order
+        and store_private.can_moderate_product(oi.product_id)
+    )
   );
-$;
+$$;
+
+revoke all on function store_private.is_staff(text[]) from public, anon;
+revoke all on function store_private.can_moderate_product(uuid) from public, anon;
+revoke all on function store_private.can_access_order(uuid) from public, anon;
+grant execute on function store_private.is_staff(text[]) to authenticated;
+grant execute on function store_private.can_moderate_product(uuid) to authenticated;
+grant execute on function store_private.can_access_order(uuid) to authenticated;
 
 alter table public.store_categories enable row level security;
 alter table public.store_products enable row level security;
@@ -250,7 +265,7 @@ alter table public.store_verification_logs enable row level security;
 alter table public.store_inventory_logs enable row level security;
 
 create policy "Public reads active categories" on public.store_categories for select using (is_active);
-create policy "Staff manages categories" on public.store_categories for all using (public.store_is_staff()) with check (public.store_is_staff());
+create policy "Staff manages categories" on public.store_categories for all using (store_private.is_staff()) with check (public.store_is_staff());
 create policy "Public reads published products" on public.store_products for select using (status = 'published');
 create policy "Staff manages products" on public.store_products for all using (public.store_is_staff()) with check (public.store_is_staff());
 create policy "Public reads active variants" on public.store_product_variants for select using (is_active and exists (select 1 from public.store_products p where p.id = product_id and p.status = 'published'));
@@ -259,10 +274,10 @@ create policy "Staff reads staff roster" on public.store_staff for select using 
 create policy "Super admins manage staff" on public.store_staff for all using (public.store_is_staff(array['super_admin'])) with check (public.store_is_staff(array['super_admin']));
 create policy "Staff manages assignments" on public.store_moderator_assignments for all using (public.store_is_staff()) with check (public.store_is_staff());
 create policy "Customers read own orders" on public.store_orders for select using (customer_id = auth.uid());
-create policy "Staff and assigned moderators read orders" on public.store_orders for select using (public.store_can_access_order(id));
+create policy "Staff and assigned moderators read orders" on public.store_orders for select using (store_private.can_access_order(id));
 create policy "Staff reads order items" on public.store_order_items for select using (
   public.store_is_staff() or exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid())
-  or public.store_can_moderate_product(product_id)
+  or store_private.can_moderate_product(product_id)
 );
 create policy "Customers read own payments" on public.store_payments for select using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
 create policy "Staff reads payments" on public.store_payments for select using (public.store_is_staff());
