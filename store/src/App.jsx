@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import QRCode from 'qrcode'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Church,
   ExternalLink, Filter, LogOut, Menu, Search, ShieldCheck, ShoppingBag,
@@ -420,6 +421,61 @@ function PaymentResult() {
 }
 
 
+
+function EntitlementQr({ value }) {
+  const [source,setSource]=useState('')
+  useEffect(()=>{
+    let active=true
+    QRCode.toDataURL(value,{width:150,margin:1,errorCorrectionLevel:'M'})
+      .then(url=>{if(active)setSource(url)})
+      .catch(()=>{if(active)setSource('')})
+    return ()=>{active=false}
+  },[value])
+  return source?<img className="entitlement-qr" src={source} alt={"QR code for "+value}/>:null
+}
+
+function QrScanner({ onDetected, onClose }) {
+  const videoRef=useRef(null)
+  const callbackRef=useRef(onDetected)
+  const [error,setError]=useState('')
+  useEffect(()=>{callbackRef.current=onDetected},[onDetected])
+  useEffect(()=>{
+    let cancelled=false
+    let stream=null
+    let frame=0
+    async function start(){
+      if(!navigator.mediaDevices?.getUserMedia){setError('Camera access is unavailable. Enter the code manually.');return}
+      if(!('BarcodeDetector' in window)){setError('QR scanning is not supported by this browser. Enter the code manually.');return}
+      const detector=new window.BarcodeDetector({formats:['qr_code']})
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+      const video=videoRef.current
+      if(!video)return
+      video.srcObject=stream
+      await video.play()
+      const scan=async()=>{
+        if(cancelled)return
+        if(video.readyState>=2){
+          try{
+            const codes=await detector.detect(video)
+            const value=codes.find(code=>code.rawValue)?.rawValue
+            if(value){cancelled=true;callbackRef.current?.(value);return}
+          }catch{setError('Could not read this QR code. Adjust the camera or enter the code manually.')}
+        }
+        if(!cancelled)frame=requestAnimationFrame(scan)
+      }
+      scan()
+    }
+    start().catch(()=>setError('Camera permission was denied or the camera is unavailable. Enter the code manually.'))
+    return ()=>{
+      cancelled=true
+      if(frame)cancelAnimationFrame(frame)
+      stream?.getTracks().forEach(track=>track.stop())
+      if(videoRef.current)videoRef.current.srcObject=null
+    }
+  },[])
+  return <div className="qr-scanner"><video ref={videoRef} playsInline muted/><div>{error&&<p className="form-error">{error}</p>}<p>Hold the ticket or voucher QR code in front of the camera.</p><button className="button button-outline" type="button" onClick={onClose}>Close scanner</button></div></div>
+}
+
 function CustomerAccount() {
   const [session, setSession] = useState(null)
   const [checking, setChecking] = useState(true)
@@ -512,7 +568,7 @@ function CustomerAccount() {
             <div className="account-item-title"><strong>{item.item_name_snapshot}</strong><span>Quantity: {item.quantity}</span></div>
             {(item.store_entitlements || []).length > 0 && <div className="account-entitlements">{item.store_entitlements.map(entitlement=><div className="account-entitlement" key={entitlement.id}>
               <div><span className="eyebrow">{entitlement.entitlement_type.replace('_',' ')}</span><strong>{entitlement.holder_name || 'Order holder'}</strong><small>{entitlement.quantity_covered} item(s) · {entitlement.status.replace('_',' ')}</small></div>
-              <div className="account-code"><code>{entitlement.entitlement_number}</code><button type="button" onClick={()=>copyCode(entitlement.entitlement_number)}>Copy code</button></div>
+              <div className="account-code"><code>{entitlement.entitlement_number}</code><button type="button" onClick={()=>copyCode(entitlement.entitlement_number)}>Copy code</button>{(entitlement.entitlement_type === "event_ticket" || entitlement.entitlement_type === "collection_voucher") && <EntitlementQr value={entitlement.entitlement_number}/>}</div>
               {entitlement.entitlement_type === 'digital_access' && /^https?:\/\//i.test(entitlement.metadata?.destination_url || '') && <a className="text-action" href={entitlement.metadata.destination_url} target="_blank" rel="noreferrer">Open digital item <ArrowUpRight size={14}/></a>}
             </div>)}</div>}
           </div>)}
@@ -539,6 +595,7 @@ function ModeratorDashboard() {
   const [quantities,setQuantities]=useState({})
   const [notice,setNotice]=useState('')
   const [error,setError]=useState('')
+  const [cameraOpen,setCameraOpen]=useState(false)
 
   useEffect(()=>{
     if(!supabase){setChecking(false);return}
@@ -569,15 +626,15 @@ function ModeratorDashboard() {
     const {error:signInError}=await supabase.auth.signInWithPassword({email:email.trim(),password})
     if(signInError)setAuthError(signInError.message)
   }
-  const search=async(event)=>{
-    event?.preventDefault()
-    if(!supabase||query.trim().length<2){setError('Enter at least two characters to search.');return}
+  const searchValue=async(value)=>{
+    if(!supabase||value.trim().length<2){setError('Enter at least two characters to search.');return}
     setSearching(true);setError('');setNotice('')
-    const {data,error:searchError}=await supabase.rpc('store_search_entitlements',{p_query:query.trim()})
+    const {data,error:searchError}=await supabase.rpc('store_search_entitlements',{p_query:value.trim()})
     if(searchError){setError(searchError.message);setResults([])}
     else setResults(Array.isArray(data)?data:[])
     setSearching(false)
   }
+  const search=async(event)=>{event?.preventDefault();await searchValue(query)}
   const process=async(item,action)=>{
     if(busyId)return
     const quantity=action==='collect'?Number(quantities[item.id]||1):1
@@ -606,7 +663,7 @@ function ModeratorDashboard() {
     :!allowed?<div className="form-panel"><h2>Verification access is not assigned.</h2><p>Ask a Store administrator to grant moderator access or assign products to your account.</p><button className="button button-outline" onClick={()=>supabase.auth.signOut()}>Sign out <LogOut size={15}/></button></div>
     :<div className="verification-layout">
       <div className="verification-panel"><div className="verification-title"><div className="account-icon"><ShieldCheck size={22}/></div><div><h2>Verify a ticket or voucher</h2><p>Search by code, attendee, purchaser, order reference or product name.</p></div></div>
-        <form className="verification-search" onSubmit={search}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Enter code or purchaser name…" autoComplete="off"/><button className="button button-dark" type="submit" disabled={searching}>{searching?'Searching…':<><Search size={16}/> Search</>}</button></form>
+        <form className="verification-search" onSubmit={search}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Enter code or purchaser name…" autoComplete="off"/><button className="button button-dark" type="submit" disabled={searching}>{searching?'Searching…':<><Search size={16}/> Search</>}</button><button className="button button-outline" type="button" onClick={()=>setCameraOpen(true)}>Scan QR</button></form>{cameraOpen&&<QrScanner onClose={()=>setCameraOpen(false)} onDetected={value=>{setCameraOpen(false);setQuery(value);searchValue(value)}}/>}
         {notice&&<p className="account-message">{notice}</p>}{error&&<p className="form-error">{error}</p>}
         {results.length===0&&!searching?<div className="verification-empty"><Ticket size={25}/><p>Search results will appear here. Only items within your assigned verification scope will be shown.</p></div>
         :<div className="verification-results">{results.map(item=><article className="verification-card" key={item.id}>
