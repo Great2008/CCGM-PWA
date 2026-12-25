@@ -153,11 +153,13 @@ function CheckoutModal({ cart, onClose }) {
       })
     }
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke('store-checkout', {
-        body: payload,
-        headers: { 'x-idempotency-key': idempotencyKey }
+      const response = await fetch('/api/store?action=checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-idempotency-key': idempotencyKey },
+        body: JSON.stringify(payload)
       })
-      if (invokeError) throw new Error(data?.error || invokeError.message || 'Secure checkout could not be started.')
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data?.error || 'Secure checkout could not be started.')
       if (!data?.authorization_url) throw new Error(data?.error || 'The payment provider did not return a checkout link.')
       window.location.assign(data.authorization_url)
     } catch (err) {
@@ -386,13 +388,14 @@ function PaymentResult() {
         if (active) setState({ loading: false, data: null, error: 'No payment reference was returned by the payment provider.' })
         return
       }
-      if (!supabase) {
-        if (active) setState({ loading: false, data: null, error: 'The Store payment service is not configured.' })
-        return
-      }
       try {
-        const { data, error } = await supabase.functions.invoke('store-payment-verify', { body: { reference } })
-        if (error) throw new Error(data?.error || error.message || 'Payment verification failed.')
+        const response = await fetch('/api/store?action=verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reference })
+        })
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(data?.error || 'Payment verification failed.')
         if (active) setState({ loading: false, data, error: data?.error || '' })
       } catch (error) {
         if (active) setState({ loading: false, data: null, error: error.message || 'We could not verify this payment.' })
