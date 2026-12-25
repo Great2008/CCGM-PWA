@@ -45,7 +45,7 @@ function Header({ count, onCart }) {
 function ProductCard({ item, onSelect }) {
   const isApp = item.category === 'apps'
   const isEvent = item.category === 'events'
-  const action = isApp ? 'Explore app' : isEvent ? 'View event' : 'View details'
+  const action = !item.payment_required ? (isApp ? 'Open app' : 'Open resource') : isApp ? 'Explore app' : isEvent ? 'View event' : 'View details'
   return <article className="product-card" onClick={() => onSelect(item)} tabIndex="0" onKeyDown={(e) => e.key === 'Enter' && onSelect(item)}>
     <div className="product-art">{item.image_url ? <img src={item.image_url} alt="" loading="lazy"/> : <div className="art-placeholder">{isApp ? <Smartphone/> : isEvent ? <Ticket/> : <BookOpen/>}</div>}
       {item.sales_mode === 'presale' && <span className="product-tag">Presale</span>}{item.is_featured && <span className="featured-dot">Featured</span>}</div>
@@ -73,8 +73,7 @@ function DetailModal({ item, onClose, onAdd }) {
       <h2>{item.name}</h2><p>{item.description || item.short_description || 'An official offering from CCG WORLD.'}</p>
       <div className="detail-price">{item.payment_required ? money(item.price) : 'Free'}</div>
       {item.sales_mode === 'presale' && <p className="notice">Presale listing. Availability and fulfilment details will be shown during checkout.</p>}
-      <button className="button button-dark button-wide" onClick={() => onAdd(item)}>{item.category === 'apps' ? 'Open application details' : item.category === 'events' ? 'Continue to tickets' : 'Continue'}<ArrowRight size={17}/></button>
-      <small className="muted">Online checkout is being prepared. This listing is currently for preview.</small>
+      {item.payment_required ? <button className="button button-dark button-wide" onClick={() => onAdd(item)}>{item.category === 'apps' ? 'Add to basket' : item.category === 'events' ? 'Continue to tickets' : 'Continue to checkout'}<ArrowRight size={17}/></button> : <div><button className="button button-dark button-wide" disabled>{item.destination_url ? 'Opening destination…' : 'Access link not available'}</button><small className="muted">{item.destination_url ? 'This free listing opens its destination directly.' : 'This free listing has no destination URL yet. Please contact the Store administrator.'}</small></div>}
     </div>
   </section></div>
 }
@@ -324,7 +323,7 @@ function AdminDashboard() {
         {form.category === 'publications' && <div className="conditional-box"><strong>Fulfilment options</strong><p>Choose how customers can receive this physical item.</p>
           {['collection','delivery'].map(option => <label className="check-option" key={option}><input type="checkbox" checked={form.fulfilment_options.includes(option)} onChange={e => updateForm('fulfilment_options',e.target.checked ? [...form.fulfilment_options,option] : form.fulfilment_options.filter(x => x !== option))}/>{option === 'collection' ? 'Collection' : 'Delivery'}</label>)}
         </div>}
-        {(form.category === 'apps' || form.category === 'resources') && <><label>Destination URL<input type="url" value={form.destination_url || ''} onChange={e => updateForm('destination_url',e.target.value)} placeholder="https://…"/></label>{form.category === 'apps' && <label>Platform<select value={form.platform || ''} onChange={e => updateForm('platform',e.target.value)}><option value="">Select platform</option><option>Android</option><option>iOS</option><option>Web</option><option>Android & iOS</option><option>All platforms</option></select></label>}</>}
+        {(form.category === 'apps' || form.category === 'resources' || !form.payment_required) && <><label>{form.payment_required ? 'Destination URL' : 'Access / download URL'}<input type="url" value={form.destination_url || ''} onChange={e => updateForm('destination_url',e.target.value)} placeholder="https://…"/><small>{!form.payment_required ? 'Customers will be sent directly to this link when they select the free listing.' : 'Optional link to the application or resource information.'}</small></label>{form.category === 'apps' && <label>Platform<select value={form.platform || ''} onChange={e => updateForm('platform',e.target.value)}><option value="">Select platform</option><option>Android</option><option>iOS</option><option>Web</option><option>Android & iOS</option><option>All platforms</option></select></label>}</>}
         {form.category === 'events' && <><div className="two-fields"><label>Event starts<input type="datetime-local" value={form.event_starts_at || ''} onChange={e => updateForm('event_starts_at',e.target.value)}/></label><label>Event ends<input type="datetime-local" value={form.event_ends_at || ''} onChange={e => updateForm('event_ends_at',e.target.value)}/></label></div><label>Venue<input value={form.venue || ''} onChange={e => updateForm('venue',e.target.value)} placeholder="Event venue"/></label></>}
         <div className="editor-actions"><button type="button" className="button button-outline" disabled={saving} onClick={() => setShowForm(false)}>Cancel</button><button className="button button-dark" type="submit" disabled={saving}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Create listing'}<ArrowRight size={16}/></button></div>
       </form>
@@ -360,6 +359,20 @@ function App() {
   }, [])
 
   const filtered = useMemo(() => items.filter(item => (active === 'all' || item.category === active) && `${item.name} ${item.description || ''}`.toLowerCase().includes(query.toLowerCase())), [items, active, query])
+  const selectProduct = (item) => {
+    if (!item.payment_required) {
+      const destination = (item.destination_url || '').trim()
+      if (destination) {
+        try {
+          const url = new URL(destination)
+          if (url.protocol === 'https:' || url.protocol === 'http:') { window.location.assign(url.href); return }
+        } catch { /* Invalid or incomplete destination: keep the user on the listing. */ }
+      }
+      setSelected(item)
+      return
+    }
+    setSelected(item)
+  }
   const addToCart = (item) => { setCart(old => { const found = old.find(line => line.item.id === item.id); if (found) return old.map(line => line.item.id === item.id ? { ...line, quantity: line.quantity + 1 } : line); return [...old, { item, quantity: 1 }] }); setSelected(null); setBasketOpen(true) }
   const changeCartQuantity = (id, quantity) => setCart(old => old.map(line => line.item.id !== id ? line : { ...line, quantity: Math.max(1, Math.min(quantity, line.item.max_per_order || (line.item.unlimited_stock || line.item.quantity_available == null ? 999 : line.item.quantity_available))) }))
   const removeCartItem = (id) => setCart(old => old.filter(line => line.item.id !== id))
@@ -378,7 +391,7 @@ function App() {
       <section className="discover section-wrap" id="discover"><div className="section-heading"><div><span className="eyebrow">THE COLLECTION</span><h2>Explore what’s available.</h2><p>Official resources and experiences, brought together in one place.</p></div>
         <div className="search-box"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search the store…"/>{query && <button onClick={() => setQuery('')}><X size={15}/></button>}</div></div>
         <div className="category-row">{categories.map(c => <button key={c.id} className={active === c.id ? 'category active' : 'category'} onClick={() => setActive(c.id)}>{c.label}</button>)}</div>
-        {filtered.length ? <div className="product-grid">{filtered.map(item => <ProductCard key={item.id} item={item} onSelect={setSelected}/>)}</div> : <EmptyState configured={isSupabaseConfigured} loading={loading}/>}
+        {filtered.length ? <div className="product-grid">{filtered.map(item => <ProductCard key={item.id} item={item} onSelect={selectProduct}/>)}</div> : <EmptyState configured={isSupabaseConfigured} loading={loading}/>}
       </section>
       <section className="feature-band" id="apps"><div className="feature-icon"><Smartphone size={27}/></div><div><span className="eyebrow">MADE FOR THE COMMUNITY</span><h2>Official CCG WORLD applications.</h2><p>Find the digital tools created to support worship, learning and connection across our community.</p></div><a href="#discover" className="round-link" aria-label="Explore applications"><ArrowUpRight/></a></section>
       <section className="event-band" id="events"><div><span className="eyebrow">GATHER WITH PURPOSE</span><h2>Be part of what’s next.</h2><p>Find upcoming CCG gatherings and secure your place through official event ticketing.</p></div><div className="event-art"><CalendarDays size={42}/><span>MEET · WORSHIP · GROW</span></div></section>
