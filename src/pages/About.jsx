@@ -1,7 +1,11 @@
 import AppDownloadBanner from '../components/AppDownloadBanner'
+import { useHomepageContent } from '../hooks/useContent'
 import SEO from '../components/SEO'
 
 export default function About() {
+  const { data: homepage } = useHomepageContent()
+  const stats = (homepage.stats || []).filter(item => item.label && String(item.value || '').trim())
+
   return (
     <>
       <SEO
@@ -62,24 +66,21 @@ export default function About() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section style={{ background: 'linear-gradient(135deg,#0a2612,#14532d)', padding: '70px 5%' }}>
-        <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 30, textAlign: 'center' }}>
-            {[
-              ['100+', 'Years of Ministry'],
-              ['10000+', 'Active Members'],
-              ['7', 'Weekly Services'],
-              ['12+', 'Countries Reached'],
-            ].map(([num, label]) => (
-              <div key={label}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem,5vw,3rem)', fontWeight: 900, color: 'var(--gold)', lineHeight: 1 }}>{num}</div>
-                <div style={{ fontSize: '0.88rem', color: 'rgba(255,255,255,0.7)', marginTop: 8, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700 }}>{label}</div>
-              </div>
-            ))}
+      {/* Statistics are shown only when the church has supplied verified values in Homepage settings. */}
+      {stats.length > 0 && (
+        <section style={{ background: 'linear-gradient(135deg,#0a2612,#14532d)', padding: '70px 5%' }}>
+          <div className="container">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 30, textAlign: 'center' }}>
+              {stats.map(({ value, label }) => (
+                <div key={label}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem,5vw,3rem)', fontWeight: 900, color: 'var(--gold)', lineHeight: 1 }}>{value}</div>
+                  <div style={{ fontSize: '0.88rem', color: 'rgba(255,255,255,0.7)', marginTop: 8, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700 }}>{label}</div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <AppDownloadBanner />
 
