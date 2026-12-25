@@ -167,3 +167,16 @@
 .qr-scanner video{width:100%;max-height:280px;object-fit:cover;background:#15251d;aspect-ratio:4/3}
 .qr-scanner p{font-size:11px;line-height:1.6;color:#758178}
 @media(max-width:560px){.qr-scanner{grid-template-columns:1fr}.qr-scanner video{max-height:230px}.entitlement-qr{width:100px;height:100px}}
+
+
+/* Functional admin workspace navigation */
+.admin-side button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 9px;border:0;background:transparent;text-align:left;color:#768078;font:500 12px Manrope,sans-serif;cursor:pointer}
+.admin-side button:hover{background:#f5f7f2;color:#254b38}
+.admin-side button.side-active{background:#edf1eb;color:#254b38;font-weight:700}
+.admin-side button:focus-visible{outline:2px solid #718c78;outline-offset:2px}
+.workspace-placeholder{min-height:300px}
+.workspace-placeholder h2{font:700 22px Manrope;color:#19382c;margin:8px 0}
+.workspace-placeholder>p{font-size:12px;line-height:1.7;color:#7d887e}
+.workspace-placeholder .button{display:inline-flex;align-items:center;gap:9px;margin-top:12px;text-decoration:none}
+.admin-listing-actions .delete-listing{color:#a34b43}
+@media(max-width:560px){.admin-side button{font-size:10px;padding:9px 6px;gap:6px}}
