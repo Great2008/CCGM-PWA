@@ -196,7 +196,7 @@ function CheckoutModal({ cart, onClose }) {
 }
 
 
-function OrdersWorkspace({ session }) {
+function OrdersWorkspace({ session, access }) {
   const [orders,setOrders]=useState([])
   const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
@@ -241,7 +241,7 @@ function OrdersWorkspace({ session }) {
         <div className="workspace-order-head"><div><span className="eyebrow">{order.order_reference}</span><h3>{order.customer_name}</h3><p>{order.customer_email}{order.customer_phone?' · '+order.customer_phone:''}</p><small>{new Date(order.created_at).toLocaleString('en-NG')}</small></div><span className={'order-status status-'+order.payment_status}>{order.payment_status.replace('_',' ')}</span></div>
         <div className="workspace-order-summary"><div><span>Total</span><strong>{money(order.total_amount)}</strong></div><div><span>Paid</span><strong>{money(order.amount_paid)}</strong></div><div><span>Balance</span><strong>{money(order.balance_due)}</strong></div></div>
         <div className="workspace-order-items">{(order.items||[]).map((item,i)=><div key={i}><strong>{item.item_name_snapshot}</strong><span>× {item.quantity} · {item.fulfilment_method||'Not specified'}</span></div>)}</div>
-        <div className="workspace-order-foot"><div><span>Receipt</span><strong>{order.receipts?.[0]?.receipt_number||'Not issued'}</strong></div><label>Fulfilment status<select disabled={busy===order.id||order.payment_status!=='paid'} value={order.fulfilment_status} onChange={e=>updateStatus(order,e.target.value)}>{['pending','processing','partially_fulfilled','fulfilled','cancelled'].map(value=><option key={value} value={value}>{value.replace('_',' ')}</option>)}</select></label></div>
+        <div className="workspace-order-foot"><div><span>Receipt</span><strong>{order.receipts?.[0]?.receipt_number||'Not issued'}</strong></div><label>Fulfilment status<select disabled={!access.admin||busy===order.id||order.payment_status!=='paid'} value={order.fulfilment_status} onChange={e=>updateStatus(order,e.target.value)}>{['pending','processing','partially_fulfilled','fulfilled','cancelled'].map(value=><option key={value} value={value}>{value.replace('_',' ')}</option>)}</select></label></div>
       </article>)}</div>}
   </div>
 }
@@ -479,7 +479,7 @@ function AdminDashboard() {
             <div className="admin-listing-copy"><span className="eyebrow">{item.category} · {item.status.replace('_',' ')}</span><h3>{item.name}</h3><p>{item.payment_required ? money(item.price) : 'Free'} · {item.unlimited_stock ? 'Unlimited stock' : item.quantity_available == null ? 'Stock not limited' : `${item.quantity_available} available`}</p></div>
             {access.admin && <div className="admin-listing-actions"><button className="icon-button" onClick={() => beginEdit(item)} title="Edit listing"><Pencil size={16}/></button><button className="icon-button" onClick={() => archiveProduct(item)} title="Archive listing"><Archive size={16}/></button><button className="icon-button delete-listing" onClick={() => deleteProduct(item)} title="Delete listing"><Trash2 size={16}/></button></div>}
           </article>)}</div>}
-      </section> : activeWorkspace === 'orders' ? <section className="admin-main"><OrdersWorkspace session={session}/></section>
+      </section> : activeWorkspace === 'orders' ? <section className="admin-main"><OrdersWorkspace session={session} access={access}/></section>
         : activeWorkspace === 'moderators' ? <section className="admin-main"><ModeratorsWorkspace session={session} products={products} access={access}/></section>
         : <section className="admin-main workspace-placeholder">
           <span className="eyebrow">WORKSPACE</span><h2>{activeWorkspace === 'tickets' ? 'Tickets & vouchers' : 'Inventory'}</h2>
