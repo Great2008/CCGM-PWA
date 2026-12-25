@@ -576,3 +576,30 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 [data-theme="dark"] .public-app .find-church-page [style*="background: linear-gradient"] {
   color: #ffffff;
 }
+
+/* Computed inline colours are serialized as RGB in the browser. Cover the
+   light card surfaces and dark text used by the individual public routes. */
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(255, 255, 255)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(248, 250, 248)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(248, 250, 252)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(245, 240, 232)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(240, 253, 244)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(250, 251, 255)"] {
+  background: #17251c !important;
+  border-color: #35513d !important;
+  color: #e7f0e9 !important;
+}
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(5, 46, 16)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(10, 38, 18)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(20, 83, 45)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(22, 101, 52)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(26, 71, 40)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(75, 85, 99)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(17, 17, 17)"] {
+  color: #c5d8ca !important;
+}
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="border-color: rgb(226, 232, 240)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="border: 1px solid rgb(226, 232, 240)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="border-bottom: 1px solid rgb(241, 245, 249)"] {
+  border-color: #35513d !important;
+}
