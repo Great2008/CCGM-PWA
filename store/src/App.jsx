@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Church,
   ExternalLink, Filter, LogOut, Menu, Search, ShieldCheck, ShoppingBag,
-  Smartphone, Ticket, X, Plus, Pencil, Archive, RefreshCw
+  Smartphone, Ticket, X, Plus, Pencil, Archive, RefreshCw, Mail, ReceiptText
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
@@ -35,7 +35,7 @@ function Header({ count, onCart }) {
   return <header className="site-header"><div className="header-inner"><Brand/>
     <nav className={open ? 'nav nav-open' : 'nav'}>
       <a href="#discover" onClick={() => setOpen(false)}>Discover</a><a href="#apps" onClick={() => setOpen(false)}>Applications</a>
-      <a href="#publications" onClick={() => setOpen(false)}>Publications</a><a href="#events" onClick={() => setOpen(false)}>Events</a>
+      <a href="#publications" onClick={() => setOpen(false)}>Publications</a><a href="#events" onClick={() => setOpen(false)}>Events</a><a href="/account" onClick={() => setOpen(false)}>My purchases</a>
     </nav>
     <div className="header-actions"><button className="icon-button cart-button" onClick={onCart} aria-label="Open basket"><ShoppingBag size={18}/>{count > 0 && <span>{count}</span>}</button>
       <button className="icon-button menu-button" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X/> : <Menu/>}</button></div>
@@ -419,6 +419,111 @@ function PaymentResult() {
   </>
 }
 
+
+function CustomerAccount() {
+  const [session, setSession] = useState(null)
+  const [checking, setChecking] = useState(true)
+  const [email, setEmail] = useState('')
+  const [sending, setSending] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [orders, setOrders] = useState([])
+  const [loadingOrders, setLoadingOrders] = useState(false)
+
+  useEffect(() => {
+    if (!supabase) { setChecking(false); return }
+    let active = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) { setSession(data.session); setChecking(false) }
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (active) setSession(next)
+    })
+    return () => { active = false; listener.subscription.unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    if (!session?.user) { setOrders([]); return }
+    let active = true
+    async function loadOrders() {
+      setLoadingOrders(true)
+      setError('')
+      const { error: claimError } = await supabase.rpc('store_claim_customer_orders')
+      if (claimError) {
+        if (active) { setError('We could not connect your earlier guest orders. Please refresh or contact Store support.'); setLoadingOrders(false) }
+        return
+      }
+      const { data, error: orderError } = await supabase
+        .from('store_orders')
+        .select('id,order_reference,created_at,total_amount,amount_paid,balance_due,payment_status,fulfilment_status,store_order_items(id,item_name_snapshot,quantity,fulfilment_method,store_entitlements(id,entitlement_number,entitlement_type,quantity_covered,remaining_quantity,status,holder_name,metadata))')
+        .order('created_at', { ascending: false })
+      if (!active) return
+      if (orderError) setError(orderError.message)
+      else setOrders(data || [])
+      setLoadingOrders(false)
+    }
+    loadOrders()
+    return () => { active = false }
+  }, [session?.user?.id])
+
+  const sendLink = async (event) => {
+    event.preventDefault()
+    if (!supabase || sending) return
+    setSending(true); setError(''); setMessage('')
+    const { error: linkError } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/account`, shouldCreateUser: true }
+    })
+    if (linkError) setError(linkError.message)
+    else setMessage('A secure sign-in link has been sent. Open it on this device to view purchases made with this email address.')
+    setSending(false)
+  }
+
+  const signOut = async () => { await supabase.auth.signOut(); setOrders([]); setMessage('') }
+  const copyCode = async (code) => {
+    try { await navigator.clipboard.writeText(code); setMessage('Voucher code copied.') }
+    catch { setMessage('Select and copy the voucher code manually.') }
+  }
+
+  return <main className="account-shell">
+    <header className="account-top"><Brand/><a className="back-link" href="/">Back to storefront <ArrowUpRight size={15}/></a></header>
+    <section className="account-content">
+      <span className="eyebrow">CCG WORLD STORE · CUSTOMER ACCOUNT</span>
+      <h1>Your purchases, all in one place.</h1>
+      <p className="account-intro">Access order details, payment receipts, event tickets and collection vouchers securely.</p>
+      {!isSupabaseConfigured ? <div className="account-panel"><h2>Store connection required</h2><p>The Store account service is not configured yet.</p></div>
+      : checking ? <div className="account-panel">Checking your sign-in…</div>
+      : !session ? <div className="account-panel account-login">
+        <div className="account-icon"><Mail size={23}/></div><h2>Sign in with your email</h2>
+        <p>Enter the email address you used at checkout. We’ll send a secure sign-in link; no password is needed.</p>
+        <form onSubmit={sendLink}><label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label>
+          {error && <p className="form-error">{error}</p>}{message && <p className="account-message">{message}</p>}
+          <button className="button button-dark button-wide" type="submit" disabled={sending}>{sending ? 'Sending secure link…' : 'Email me a sign-in link'} <ArrowRight size={16}/></button>
+        </form>
+      </div> : <>
+        <div className="account-toolbar"><div><span className="eyebrow">SIGNED IN AS</span><strong>{session.user.email}</strong></div><button className="button button-outline" onClick={signOut}>Sign out <LogOut size={15}/></button></div>
+        {message && <p className="account-message">{message}</p>}{error && <p className="form-error">{error}</p>}
+        {loadingOrders ? <div className="account-panel">Loading your purchases…</div>
+        : orders.length === 0 ? <div className="account-panel"><div className="account-icon"><ShoppingBag size={23}/></div><h2>No purchases found yet</h2><p>When you complete a purchase using this email address, your orders and fulfilment details will appear here.</p><a className="button button-dark" href="/">Explore the Store <ArrowRight size={16}/></a></div>
+        : <div className="account-orders">{orders.map(order=><article className="account-order" key={order.id}>
+          <div className="account-order-head"><div><span className="eyebrow">ORDER · {order.order_reference}</span><p>{new Date(order.created_at).toLocaleDateString('en-NG',{day:'numeric',month:'long',year:'numeric'})}</p></div><span className={`order-status status-${order.payment_status}`}>{String(order.payment_status).replace('_',' ')}</span></div>
+          <div className="account-order-total"><div><span>Order total</span><strong>{money(order.total_amount)}</strong></div><div><span>Paid</span><strong>{money(order.amount_paid)}</strong></div><div><span>Balance due</span><strong>{money(order.balance_due)}</strong></div></div>
+          {(order.store_order_items || []).map(item=><div className="account-order-item" key={item.id}>
+            <div className="account-item-title"><strong>{item.item_name_snapshot}</strong><span>Quantity: {item.quantity}</span></div>
+            {(item.store_entitlements || []).length > 0 && <div className="account-entitlements">{item.store_entitlements.map(entitlement=><div className="account-entitlement" key={entitlement.id}>
+              <div><span className="eyebrow">{entitlement.entitlement_type.replace('_',' ')}</span><strong>{entitlement.holder_name || 'Order holder'}</strong><small>{entitlement.quantity_covered} item(s) · {entitlement.status.replace('_',' ')}</small></div>
+              <div className="account-code"><code>{entitlement.entitlement_number}</code><button type="button" onClick={()=>copyCode(entitlement.entitlement_number)}>Copy code</button></div>
+              {entitlement.entitlement_type === 'digital_access' && /^https?:\/\//i.test(entitlement.metadata?.destination_url || '') && <a className="text-action" href={entitlement.metadata.destination_url} target="_blank" rel="noreferrer">Open digital item <ArrowUpRight size={14}/></a>}
+            </div>)}</div>}
+          </div>)}
+          <div className="account-order-foot"><span><ReceiptText size={15}/> {order.payment_status === 'paid' ? 'Payment receipt available' : 'Payment record'}</span><strong>{order.fulfilment_status.replace('_',' ')}</strong></div>
+        </article>)}</div>}
+      </>}
+    </section>
+    <footer className="account-footer">© {new Date().getFullYear()} Christian Church of God Mission · <a href="/">CCG WORLD Store</a></footer>
+  </main>
+}
+
 function AdminFrame({ children }) {
   return <main className="admin-shell"><div className="admin-top"><Brand/><div className="admin-top-actions"><a className="back-link" href="/">Back to storefront <ArrowUpRight size={15}/></a></div></div>{children}</main>
 }
@@ -433,6 +538,7 @@ function App() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const isPaymentVerify = window.location.pathname === '/payment/verify'
+  const isAccount = window.location.pathname.startsWith('/account')
   const isAdmin = window.location.pathname.startsWith('/admin')
   const isModerator = window.location.pathname.startsWith('/moderator')
 
@@ -467,6 +573,7 @@ function App() {
   const removeCartItem = (id) => setCart(old => old.filter(line => line.item.id !== id))
 
   if (isPaymentVerify) return <PaymentResult/>
+  if (isAccount) return <CustomerAccount/>
   if (isAdmin || isModerator) return <AdminDashboard/>
   return <>
     <Header count={cart.reduce((sum,line)=>sum+line.quantity,0)} onCart={() => setBasketOpen(true)}/>
