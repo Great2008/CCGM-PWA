@@ -53,10 +53,10 @@ const DEFAULT = {
   ],
   announcement: { show:false, text:'' },
   stats: [
-    { label:'Years of Ministry', value:'25+' },
-    { label:'Active Members',    value:'500+' },
-    { label:'Weekly Services',   value:'7' },
-    { label:'Countries Reached', value:'12+' },
+    { label:'Years of Ministry', value:'' },
+    { label:'Active Members',    value:'' },
+    { label:'Weekly Services',   value:'' },
+    { label:'Countries Reached', value:'' },
   ],
   contact: { address:'', phone:'', email:'', mapUrl:'' },
 }
