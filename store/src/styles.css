@@ -82,3 +82,49 @@
 .payment-result-card .checkout-review-card{text-align:left;margin:24px 0}
 .payment-result-card .button{margin-top:10px}
 @media(max-width:560px){.payment-result{padding-top:35px;padding-bottom:35px}.payment-result-card{padding:26px 20px}}
+
+
+/* Customer purchase account */
+.account-shell{min-height:100vh;background:#f7f8f4;color:#20372b;display:flex;flex-direction:column}
+.account-top{height:76px;padding:0 max(22px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e4e9e1;background:#fff}
+.account-content{width:min(900px,calc(100% - 36px));margin:58px auto 70px;flex:1}
+.account-content>h1{font:700 clamp(32px,5vw,48px)/1.12 Manrope,sans-serif;letter-spacing:-.045em;margin:14px 0 12px;color:#19382c}
+.account-intro{font-size:13px;line-height:1.8;color:#758178;max-width:560px;margin:0 0 28px}
+.account-panel{background:#fff;border:1px solid #e5eae3;padding:32px;max-width:540px}
+.account-panel h2{font:700 22px Manrope;margin:14px 0 8px;color:#234333}
+.account-panel p{font-size:12px;line-height:1.8;color:#7b867d}
+.account-icon{width:48px;height:48px;display:grid;place-items:center;background:#edf2eb;color:#365941}
+.account-login form{margin-top:22px}
+.account-login label{display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:700;color:#46564b}
+.account-login input{width:100%;padding:13px;border:1px solid #dfe4dc;background:white;color:#24392e;outline:0}
+.account-login input:focus{border-color:#718b76}
+.account-message{background:#edf4ed;color:#31543b;padding:12px 14px;font-size:12px;line-height:1.65}
+.account-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #e5eae3;padding:16px 20px;margin-bottom:18px}
+.account-toolbar>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.account-toolbar strong{font-size:13px;overflow-wrap:anywhere}
+.account-orders{display:flex;flex-direction:column;gap:16px}
+.account-order{background:#fff;border:1px solid #e5eae3;padding:22px}
+.account-order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding-bottom:15px;border-bottom:1px solid #edf0eb}
+.account-order-head p{font-size:11px;color:#849087;margin:7px 0 0}
+.order-status{font-size:9px;text-transform:uppercase;letter-spacing:.08em;padding:7px 9px;background:#f0f1ec;color:#657268;white-space:nowrap}
+.status-paid{background:#e8f2e9;color:#315b3a}.status-deposit_paid,.status-partially_paid{background:#f5efe2;color:#876a37}.status-cancelled,.status-refunded{background:#f7e9e6;color:#94584b}
+.account-order-total{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:17px 0;border-bottom:1px solid #edf0eb}
+.account-order-total>div{display:flex;flex-direction:column;gap:6px}
+.account-order-total span,.account-item-title span{font-size:10px;color:#879188}
+.account-order-total strong{font-size:13px;color:#294735}
+.account-order-item{padding:17px 0;border-bottom:1px solid #edf0eb}
+.account-item-title{display:flex;justify-content:space-between;gap:12px}
+.account-item-title strong{font-size:13px;color:#2c4635}
+.account-entitlements{display:grid;gap:10px;margin-top:13px}
+.account-entitlement{background:#f7f8f4;border:1px solid #e9ede6;padding:13px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.account-entitlement>div:first-child{display:flex;flex-direction:column;gap:5px}
+.account-entitlement>div:first-child strong{font-size:12px}
+.account-entitlement small{font-size:10px;color:#849087}
+.account-code{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.account-code code{font-size:10px;letter-spacing:.04em;color:#244b38;overflow-wrap:anywhere}
+.account-code button{border:0;background:transparent;color:#9a7544;font-size:10px;font-weight:700;cursor:pointer}
+.account-order-foot{display:flex;justify-content:space-between;align-items:center;padding-top:15px;font-size:10px;color:#78847a;text-transform:capitalize}
+.account-order-foot span{display:flex;align-items:center;gap:7px}
+.account-footer{padding:24px;text-align:center;background:#10271f;color:#aab8ac;font-size:10px}
+.account-footer a{color:#e5e8df}
+@media(max-width:560px){.account-top{padding:0 18px}.account-content{margin:38px auto 48px}.account-panel{padding:24px 19px}.account-toolbar{align-items:flex-start;flex-direction:column}.account-order{padding:16px}.account-order-total{gap:7px}.account-order-total strong{font-size:11px}.account-entitlement{grid-template-columns:1fr}.account-code{justify-content:flex-start}.account-item-title{flex-direction:column;gap:5px}}
