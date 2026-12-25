@@ -26,7 +26,7 @@ const listingType = { apps: 'app', publications: 'physical', events: 'event', re
 
 function Brand({ light = false }) {
   return <a className={`brand ${light ? 'brand-light' : ''}`} href="/" aria-label="CCG WORLD Store home">
-    <img className="brand-logo" src="https://i.supaimg.com/1739aa73-7db3-421e-bcc6-c1f2a1820361/e32e19d8-2f8d-4e6d-bcd9-e45a103bb5a3.jpg" alt="CCG WORLD Store logo" />
+    <img className="brand-logo" src="https://i.supaimg.com/1739aa73-7db3-421e-bcc6-c1f2a1820361/f2a26ece-258e-42e7-aca1-00db56fb6894.jpg" alt="CCG WORLD Store logo" />
   </a>
 }
 
