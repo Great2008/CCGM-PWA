@@ -68,15 +68,15 @@ function AppInner() {
   // this back off.
   if (enabled) {
     return (
-      <>
+      <div className="public-app">
         <Maintenance message={message} eta={eta} />
         <Analytics />
-      </>
+      </div>
     )
   }
 
   return (
-    <>
+    <div className="public-app">
       <Navbar />
       <main className="ccg-page-content" style={{ overflowX: 'hidden' }}>
         <Suspense fallback={<div style={{minHeight:'60vh'}} />}>
@@ -128,7 +128,7 @@ function AppInner() {
         </Suspense>
       )}
       <Analytics />
-    </>
+    </div>
   )
 }
 
