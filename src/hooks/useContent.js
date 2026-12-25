@@ -25,12 +25,7 @@ export const DEFAULTS = {
       { day: 'Friday',    name: 'Sabbath Preparation',          time: '', icon: '✨' },
       { day: 'Saturday',  name: 'Divine Service',               time: '', icon: '🌟' },
     ],
-    stats: [
-      { label: 'Years of Ministry', value: '25+' },
-      { label: 'Active Members',    value: '10000+' },
-      { label: 'Weekly Services',   value: '7' },
-      { label: 'Countries Reached', value: '12+' },
-    ],
+    stats: [],
     contact: { address: '', phone: '', email: 'ccgmworldwide@gmail.com', mapUrl: '' },
   },
 }
