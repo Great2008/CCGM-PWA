@@ -195,6 +195,118 @@ function CheckoutModal({ cart, onClose }) {
   </section></div>
 }
 
+
+function OrdersWorkspace({ session }) {
+  const [orders,setOrders]=useState([])
+  const [loading,setLoading]=useState(true)
+  const [error,setError]=useState('')
+  const [notice,setNotice]=useState('')
+  const [filter,setFilter]=useState('all')
+  const [busy,setBusy]=useState('')
+  const load=async()=>{
+    setLoading(true);setError('')
+    const {data:rows,error:orderError}=await supabase.from('store_orders').select('*').order('created_at',{ascending:false}).limit(150)
+    if(orderError){setError(orderError.message);setLoading(false);return}
+    const ids=(rows||[]).map(row=>row.id)
+    if(!ids.length){setOrders([]);setLoading(false);return}
+    const [items,receipts,payments]=await Promise.all([
+      supabase.from('store_order_items').select('order_id,item_name_snapshot,quantity,unit_price,line_total,fulfilment_method,attendee_names').in('order_id',ids),
+      supabase.from('store_receipts').select('order_id,receipt_number,issued_at').in('order_id',ids),
+      supabase.from('store_payments').select('order_id,amount,status,payment_kind,created_at').in('order_id',ids)
+    ])
+    const failed=[items,receipts,payments].find(result=>result.error)
+    if(failed){setError(failed.error.message);setLoading(false);return}
+    setOrders((rows||[]).map(order=>({...order,
+      items:(items.data||[]).filter(item=>item.order_id===order.id),
+      receipts:(receipts.data||[]).filter(receipt=>receipt.order_id===order.id),
+      payments:(payments.data||[]).filter(payment=>payment.order_id===order.id)
+    })))
+    setLoading(false)
+  }
+  useEffect(()=>{load()},[])
+  const updateStatus=async(order,status)=>{
+    setBusy(order.id);setError('');setNotice('')
+    const {data,error:saveError}=await supabase.rpc('store_admin_update_order_fulfilment',{p_order_id:order.id,p_status:status})
+    if(saveError)setError(saveError.message)
+    else{setOrders(old=>old.map(row=>row.id===order.id?{...row,fulfilment_status:data.fulfilment_status}:row));setNotice('Fulfilment status updated for '+order.order_reference+'.')}
+    setBusy('')
+  }
+  const visible=orders.filter(order=>filter==='all'||(filter==='events'?(order.items||[]).some(item=>item.fulfilment_method==='event_admission'):filter==='unpaid'?['pending','deposit_paid','partially_paid'].includes(order.payment_status):order.fulfilment_status===filter))
+  return <div className="workspace-content">
+    <div className="workspace-toolbar"><div><span className="eyebrow">SALES & FULFILMENT</span><h2>Orders & events</h2><p>Review customer purchases, payment records and fulfilment progress.</p></div><button className="button button-outline" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+    {notice&&<p className="account-message">{notice}</p>}{error&&<p className="form-error">{error}</p>}
+    <div className="listing-filters">{[['all','All orders'],['unpaid','Awaiting balance'],['events','Event orders'],['pending','Pending fulfilment'],['processing','Processing'],['fulfilled','Fulfilled']].map(([key,label])=><button key={key} className={filter===key?'category active':'category'} onClick={()=>setFilter(key)}>{label}</button>)}</div>
+    {loading?<div className="empty-state">Loading orders…</div>:visible.length===0?<div className="empty-state"><ReceiptText size={25}/><h3>No orders in this view.</h3><p>Orders will appear here as customers complete checkout.</p></div>:
+      <div className="workspace-orders">{visible.map(order=><article className="workspace-order" key={order.id}>
+        <div className="workspace-order-head"><div><span className="eyebrow">{order.order_reference}</span><h3>{order.customer_name}</h3><p>{order.customer_email}{order.customer_phone?' · '+order.customer_phone:''}</p><small>{new Date(order.created_at).toLocaleString('en-NG')}</small></div><span className={'order-status status-'+order.payment_status}>{order.payment_status.replace('_',' ')}</span></div>
+        <div className="workspace-order-summary"><div><span>Total</span><strong>{money(order.total_amount)}</strong></div><div><span>Paid</span><strong>{money(order.amount_paid)}</strong></div><div><span>Balance</span><strong>{money(order.balance_due)}</strong></div></div>
+        <div className="workspace-order-items">{(order.items||[]).map((item,i)=><div key={i}><strong>{item.item_name_snapshot}</strong><span>× {item.quantity} · {item.fulfilment_method||'Not specified'}</span></div>)}</div>
+        <div className="workspace-order-foot"><div><span>Receipt</span><strong>{order.receipts?.[0]?.receipt_number||'Not issued'}</strong></div><label>Fulfilment status<select disabled={busy===order.id||!['paid','deposit_paid','partially_paid'].includes(order.payment_status)} value={order.fulfilment_status} onChange={e=>updateStatus(order,e.target.value)}>{['pending','processing','partially_fulfilled','fulfilled','cancelled'].map(value=><option key={value} value={value}>{value.replace('_',' ')}</option>)}</select></label></div>
+      </article>)}</div>}
+  </div>
+}
+
+function ModeratorsWorkspace({ session, products, access }) {
+  const [staff,setStaff]=useState([])
+  const [email,setEmail]=useState('')
+  const [scope,setScope]=useState('all')
+  const [productId,setProductId]=useState('')
+  const [loading,setLoading]=useState(true)
+  const [saving,setSaving]=useState(false)
+  const [notice,setNotice]=useState('')
+  const [error,setError]=useState('')
+  const canManage=access.role==='super_admin'
+  const load=async()=>{
+    setLoading(true);setError('')
+    const {data,error:staffError}=await supabase.from('store_staff').select('user_id,role,is_active,created_at').eq('role','moderator').order('created_at',{ascending:false})
+    if(staffError){setError(staffError.message);setLoading(false);return}
+    const ids=(staff||[]).map(row=>row.user_id)
+    if(!ids.length){setStaff([]);setLoading(false);return}
+    const [profiles,assignments]=await Promise.all([
+      supabase.from('profiles').select('id,email,full_name,display_name').in('id',ids),
+      supabase.from('store_moderator_assignments').select('moderator_id,scope_type,product_id').in('moderator_id',ids)
+    ])
+    const failed=[profiles,assignments].find(result=>result.error)
+    if(failed){setError(failed.error.message);setLoading(false);return}
+    setStaff(staff.map(row=>({...row,profile:(profiles.data||[]).find(p=>p.id===row.user_id),assignments:(assignments.data||[]).filter(a=>a.moderator_id===row.user_id)})))
+    setLoading(false)
+  }
+  useEffect(()=>{load()},[])
+  const add=async(event)=>{
+    event.preventDefault()
+    if(!canManage){setError('Only a Store super administrator can manage moderator accounts.');return}
+    if(scope!=='all'&&!productId){setError('Choose a product or event for this assignment.');return}
+    setSaving(true);setError('');setNotice('')
+    const {data:user,error:userError}=await supabase.from('profiles').select('id,email').eq('email',email.trim().toLowerCase()).maybeSingle()
+    if(userError||!user){setError(userError?.message||'No CCG WORLD account was found with that email. The person must register or sign in to CCG WORLD first.');setSaving(false);return}
+    if(user.id===session.user.id){setError('You cannot assign yourself as a moderator.');setSaving(false);return}
+    const {error:staffError}=await supabase.from('store_staff').upsert({user_id:user.id,role:'moderator',is_active:true,updated_at:new Date().toISOString()},{onConflict:'user_id'})
+    if(staffError){setError(staffError.message);setSaving(false);return}
+    const {error:clearError}=await supabase.from('store_moderator_assignments').delete().eq('moderator_id',user.id)
+    if(clearError){setError(clearError.message);setSaving(false);return}
+    const assignment={moderator_id:user.id,scope_type:scope,product_id:scope==='all'?null:productId,created_by:session.user.id}
+    const {error:assignmentError}=await supabase.from('store_moderator_assignments').insert(assignment)
+    if(assignmentError)setError(assignmentError.message)
+    else{setNotice('Moderator access saved for '+email.trim()+'.');setEmail('');await load()}
+    setSaving(false)
+  }
+  const remove=async(row)=>{
+    if(!canManage||!window.confirm('Remove Store moderator access for '+(row.profile?.email||row.user_id)+'?'))return
+    setSaving(true);setError('');setNotice('')
+    const {error:assignmentError}=await supabase.from('store_moderator_assignments').delete().eq('moderator_id',row.user_id)
+    const {error:staffError}=assignmentError?{error:assignmentError}:await supabase.from('store_staff').delete().eq('user_id',row.user_id).eq('role','moderator')
+    if(staffError)setError(staffError.message)
+    else{setNotice('Moderator access removed.');await load()}
+    setSaving(false)
+  }
+  return <div className="workspace-content">
+    <div className="workspace-toolbar"><div><span className="eyebrow">ACCESS CONTROL</span><h2>Moderators</h2><p>Assign ticket and voucher verification access to existing CCG WORLD accounts.</p></div><button className="button button-outline" onClick={load} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+    {notice&&<p className="account-message">{notice}</p>}{error&&<p className="form-error">{error}</p>}
+    {canManage?<form className="moderator-form" onSubmit={add}><h3>Assign a moderator</h3><label>CCG WORLD account email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="person@example.com"/></label><div className="two-fields"><label>Verification scope<select value={scope} onChange={e=>setScope(e.target.value)}><option value="all">All products and events</option><option value="product">Specific product</option><option value="event">Specific event</option></select></label>{scope!=='all'&&<label>Product / event<select required value={productId} onChange={e=>setProductId(e.target.value)}><option value="">Choose listing</option>{products.filter(p=>p.category==='events'||scope==='product').map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}</div><button className="button button-dark" disabled={saving}>{saving?'Saving…':'Assign moderator'} <Plus size={15}/></button></form>:<p className="workspace-permission">Moderator access can only be managed by a Store super administrator. You can still review the current assignments below.</p>}
+    {loading?<div className="empty-state">Loading moderators…</div>:staff.length===0?<div className="empty-state"><ShieldCheck size={25}/><h3>No moderators assigned.</h3><p>Assign a CCG WORLD account to begin ticket and voucher verification.</p></div>:<div className="moderator-list">{staff.map(row=><article className="moderator-row" key={row.user_id}><div><strong>{row.profile?.full_name||row.profile?.display_name||row.profile?.email||row.user_id}</strong><span>{row.profile?.email||row.user_id}</span><small>{row.is_active?'Active':'Inactive'} · {(row.assignments||[]).map(a=>a.scope_type==='all'?'All products':products.find(p=>p.id===a.product_id)?.name||'Assigned product').join(', ')||'No scope assigned'}</small></div>{canManage&&<button className="button button-outline" disabled={saving} onClick={()=>remove(row)}>Remove access</button>}</article>)}</div>}
+  </div>
+}
+
 function AdminDashboard() {
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
@@ -363,15 +475,14 @@ function AdminDashboard() {
             <div className="admin-listing-copy"><span className="eyebrow">{item.category} · {item.status.replace('_',' ')}</span><h3>{item.name}</h3><p>{item.payment_required ? money(item.price) : 'Free'} · {item.unlimited_stock ? 'Unlimited stock' : item.quantity_available == null ? 'Stock not limited' : `${item.quantity_available} available`}</p></div>
             {access.admin && <div className="admin-listing-actions"><button className="icon-button" onClick={() => beginEdit(item)} title="Edit listing"><Pencil size={16}/></button><button className="icon-button" onClick={() => archiveProduct(item)} title="Archive listing"><Archive size={16}/></button><button className="icon-button delete-listing" onClick={() => deleteProduct(item)} title="Delete listing"><Trash2 size={16}/></button></div>}
           </article>)}</div>}
-      </section> : <section className="admin-main workspace-placeholder">
-        <span className="eyebrow">WORKSPACE</span>
-        <h2>{({ orders: 'Orders & events', tickets: 'Tickets & vouchers', moderators: 'Moderators', inventory: 'Inventory' })[activeWorkspace]}</h2>
-        {activeWorkspace === 'tickets'
-          ? <><p>Ticket and collection-voucher verification is available in the dedicated moderator workspace.</p><a className="button button-dark" href="/moderator">Open ticket & voucher verification <ArrowRight size={16}/></a></>
-          : activeWorkspace === 'inventory'
-            ? <><p>Current catalogue stock levels.</p><div className="admin-listings">{products.map(item => <article className="admin-listing" key={item.id}><div className="admin-listing-copy"><h3>{item.name}</h3><p>{item.unlimited_stock ? 'Unlimited stock' : item.quantity_available == null ? 'Stock not limited' : `${item.quantity_available} available`} · {item.status.replace('_',' ')}</p></div></article>)}</div></>
-            : <p>This workspace is now selectable. Its management tools are not yet connected; your existing listings and purchase records remain unchanged.</p>}
-      </section>}
+      </section> : activeWorkspace === 'orders' ? <section className="admin-main"><OrdersWorkspace session={session}/></section>
+        : activeWorkspace === 'moderators' ? <section className="admin-main"><ModeratorsWorkspace session={session} products={products} access={access}/></section>
+        : <section className="admin-main workspace-placeholder">
+          <span className="eyebrow">WORKSPACE</span><h2>{activeWorkspace === 'tickets' ? 'Tickets & vouchers' : 'Inventory'}</h2>
+          {activeWorkspace === 'tickets'
+            ? <><p>Ticket and collection-voucher verification is available in the dedicated moderator workspace.</p><a className="button button-dark" href="/moderator">Open ticket & voucher verification <ArrowRight size={16}/></a></>
+            : <><p>Current catalogue stock levels.</p><div className="admin-listings">{products.map(item => <article className="admin-listing" key={item.id}><div className="admin-listing-copy"><h3>{item.name}</h3><p>{item.unlimited_stock ? 'Unlimited stock' : item.quantity_available == null ? 'Stock not limited' : `${item.quantity_available} available`} · {item.status.replace('_',' ')}</p></div></article>)}</div></>}
+        </section>}
     </div>
     {showForm && <div className="modal-backdrop admin-modal-backdrop" onMouseDown={() => !saving && setShowForm(false)}><section className="admin-editor" onMouseDown={e => e.stopPropagation()}>
       <div className="editor-heading"><div><span className="eyebrow">{editingId ? 'EDIT LISTING' : 'NEW LISTING'}</span><h2>{editingId ? 'Update listing' : 'Create a listing'}</h2></div><button className="icon-button" onClick={() => setShowForm(false)} disabled={saving}><X/></button></div>
