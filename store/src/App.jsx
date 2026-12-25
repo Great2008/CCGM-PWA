@@ -153,7 +153,10 @@ function AdminDashboard() {
     if (!access.admin) return
     if (!form.name.trim()) { setNotice('Please enter an item name.'); return }
     if (form.payment_required && Number(form.price) < 0) { setNotice('Price cannot be negative.'); return }
-    if (form.deposit_mode && !form.payment_required) { setNotice('Deposit payment requires payment to be enabled.'); return }\n    if (form.deposit_mode && !(Number(form.deposit_value) > 0)) { setNotice('Enter a deposit value greater than zero.'); return }\n    if (form.deposit_mode === 'percentage' && Number(form.deposit_value) > 100) { setNotice('A percentage deposit cannot exceed 100%.'); return }\n    if (form.deposit_mode === 'fixed' && Number(form.deposit_value) > Number(form.price)) { setNotice('The fixed deposit cannot exceed the full item price.'); return }
+    if (form.deposit_mode && !form.payment_required) { setNotice('Deposit payment requires payment to be enabled.'); return }
+    if (form.deposit_mode && !(Number(form.deposit_value) > 0)) { setNotice('Enter a deposit value greater than zero.'); return }
+    if (form.deposit_mode === 'percentage' && Number(form.deposit_value) > 100) { setNotice('A percentage deposit cannot exceed 100%.'); return }
+    if (form.deposit_mode === 'fixed' && Number(form.deposit_value) > Number(form.price)) { setNotice('The fixed deposit cannot exceed the full item price.'); return }
     setSaving(true); setNotice('')
     const payload = {
       name: form.name.trim(), slug: editingId ? (products.find(item => item.id === editingId)?.slug || slugify(form.name)) : slugify(form.name) + '-' + Math.random().toString(36).slice(2,7),
