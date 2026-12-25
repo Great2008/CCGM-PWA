@@ -128,8 +128,6 @@ function CheckoutModal({ cart, onClose }) {
     }
     setReview(true)
   }
-  return <div className="modal-backdrop checkout-backdrop" onMouseDown={onClose}><section className="checkout-modal" onMouseDown={e=>e.stopPropagation()}>
-    <div className="checkout-heading"><div><span className="eyebrow">ORDER DETAILS</span><h2>Checkout</h2><p>Tell us where to send your order confirmation.</p></div><button className="icon-button" onClick={onClose} aria-label="Close checkout"><X/></button></div>
   const startPayment = async () => {
     if (!supabase || submitting) return
     setSubmitting(true)
@@ -149,7 +147,7 @@ function CheckoutModal({ cart, onClose }) {
         const voucher_split = fulfilment_method === 'collection' && splitText.trim()
           ? splitText.split(',').map(value => Number(value.trim())) : []
         const attendee_names = item.category === 'events'
-          ? (attendees[item.id] || '').split(/\\r?\\n/).map(value => value.trim()).filter(Boolean) : []
+          ? (attendees[item.id] || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean) : []
         return { product_id: item.id, quantity: line.quantity, fulfilment_method, voucher_split, attendee_names }
       })
     }
@@ -166,6 +164,9 @@ function CheckoutModal({ cart, onClose }) {
       setSubmitting(false)
     }
   }
+
+  return <div className="modal-backdrop checkout-backdrop" onMouseDown={onClose}><section className="checkout-modal" onMouseDown={e=>e.stopPropagation()}>
+    <div className="checkout-heading"><div><span className="eyebrow">ORDER DETAILS</span><h2>Checkout</h2><p>Tell us where to send your order confirmation.</p></div><button className="icon-button" onClick={onClose} aria-label="Close checkout"><X/></button></div>
     {review ? <div className="checkout-review">
       <div className="checkout-success-icon"><ShieldCheck size={27}/></div><h3>Review your order</h3><p>Your details are ready. Continue to secure payment to confirm your order and reserve available stock.</p>
       <div className="checkout-review-card"><div><span>Customer</span><strong>{details.name}</strong></div><div><span>Email</span><strong>{details.email}</strong></div><div><span>Items</span><strong>{cart.reduce((sum,line)=>sum+line.quantity,0)}</strong></div><div><span>Estimated subtotal</span><strong>{money(subtotal)}</strong></div></div>
