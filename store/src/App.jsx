@@ -455,7 +455,7 @@ function CustomerAccount() {
       }
       const { data, error: orderError } = await supabase
         .from('store_orders')
-        .select('id,order_reference,created_at,total_amount,amount_paid,balance_due,payment_status,fulfilment_status,store_order_items(id,item_name_snapshot,quantity,fulfilment_method,store_entitlements(id,entitlement_number,entitlement_type,quantity_covered,remaining_quantity,status,holder_name,metadata))')
+        .select('id,order_reference,created_at,total_amount,amount_paid,balance_due,payment_status,fulfilment_status,store_receipts(receipt_number,issued_at),store_order_items(id,item_name_snapshot,quantity,fulfilment_method,store_entitlements(id,entitlement_number,entitlement_type,quantity_covered,remaining_quantity,status,holder_name,metadata))')
         .order('created_at', { ascending: false })
       if (!active) return
       if (orderError) setError(orderError.message)
@@ -516,7 +516,7 @@ function CustomerAccount() {
               {entitlement.entitlement_type === 'digital_access' && /^https?:\/\//i.test(entitlement.metadata?.destination_url || '') && <a className="text-action" href={entitlement.metadata.destination_url} target="_blank" rel="noreferrer">Open digital item <ArrowUpRight size={14}/></a>}
             </div>)}</div>}
           </div>)}
-          <div className="account-order-foot"><span><ReceiptText size={15}/> {order.payment_status === 'paid' ? 'Payment receipt available' : 'Payment record'}</span><strong>{order.fulfilment_status.replace('_',' ')}</strong></div>
+          <div className="account-order-foot"><span><ReceiptText size={15}/> {order.store_receipts?.receipt_number ? `Receipt ${order.store_receipts.receipt_number}` : 'Payment record'}</span><strong>{order.fulfilment_status.replace('_',' ')}</strong></div>
         </article>)}</div>}
       </>}
     </section>
