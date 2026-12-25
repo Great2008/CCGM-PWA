@@ -527,3 +527,79 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 [data-theme="dark"] .public-app .mobile-more-link { border-color:#496451; color:#e7f0e9; }
 [data-theme="dark"] .public-app .mobile-more-link svg { color:#fcd34d; }
 /* Footer keeps its existing black-and-gold identity. */
+
+/* Interior-page dark contrast corrections.
+   Keep page content, structure, maps and imagery unchanged. */
+[data-theme="dark"] .public-app .find-church-page,
+[data-theme="dark"] .public-app .guidelines-page {
+  background: var(--off-white) !important;
+  color: var(--text-dark);
+}
+[data-theme="dark"] .public-app .find-church-page [style*="background: var(--white"],
+[data-theme="dark"] .public-app .find-church-page [style*="background: '#f0fdf4'"],
+[data-theme="dark"] .public-app .find-church-page [style*="background: #f0fdf4"],
+[data-theme="dark"] .public-app .guidelines-page [style*="background: white"],
+[data-theme="dark"] .public-app .guidelines-page [style*="background: 'white'"],
+[data-theme="dark"] .public-app .guidelines-page [style*="background: #fff"] {
+  background: #17251c !important;
+  border-color: #35513d !important;
+  color: #e7f0e9 !important;
+}
+[data-theme="dark"] .public-app .find-church-page [style*="color: '#166534'"],
+[data-theme="dark"] .public-app .find-church-page [style*="color: #166534"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: var(--brand-deep"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: var(--text-mid"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: var(--text-dark"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: #111"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: #4b5563"] {
+  color: #c5d8ca !important;
+}
+[data-theme="dark"] .public-app .guidelines-page h1,
+[data-theme="dark"] .public-app .guidelines-page h2,
+[data-theme="dark"] .public-app .guidelines-page h3,
+[data-theme="dark"] .public-app .find-church-page h2,
+[data-theme="dark"] .public-app .find-church-page h3 {
+  color: #e7f0e9 !important;
+}
+[data-theme="dark"] .public-app .guidelines-page [style*="border-bottom"],
+[data-theme="dark"] .public-app .find-church-page [style*="border: 1.5px solid #e2e8f0"] {
+  border-color: #35513d !important;
+}
+[data-theme="dark"] .public-app .guidelines-page a,
+[data-theme="dark"] .public-app .find-church-page a:not([style*="color: white"]) {
+  color: #8bd3a5;
+}
+[data-theme="dark"] .public-app .find-church-page a[style*="background: #16a34a"] {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .public-app .guidelines-page [style*="background: rgba(10,38,18"],
+[data-theme="dark"] .public-app .find-church-page [style*="background: linear-gradient"] {
+  color: #ffffff;
+}
+
+/* Computed inline colours are serialized as RGB in the browser. Cover the
+   light card surfaces and dark text used by the individual public routes. */
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(255, 255, 255)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(248, 250, 248)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(248, 250, 252)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(245, 240, 232)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(240, 253, 244)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="background: rgb(250, 251, 255)"] {
+  background: #17251c !important;
+  border-color: #35513d !important;
+  color: #e7f0e9 !important;
+}
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(5, 46, 16)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(10, 38, 18)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(20, 83, 45)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(22, 101, 52)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(26, 71, 40)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(75, 85, 99)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="color: rgb(17, 17, 17)"] {
+  color: #c5d8ca !important;
+}
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="border-color: rgb(226, 232, 240)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="border: 1px solid rgb(226, 232, 240)"],
+[data-theme="dark"] .public-app .ccg-page-content:not(:has(.artifact-home)) [style*="border-bottom: 1px solid rgb(241, 245, 249)"] {
+  border-color: #35513d !important;
+}

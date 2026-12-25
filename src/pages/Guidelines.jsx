@@ -57,7 +57,7 @@ const consequences = [
 
 export default function Guidelines() {
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream, #fdfaf6)', paddingTop: 66 }}>
+    <div className="guidelines-page" style={{ minHeight: '100vh', background: 'var(--cream, #fdfaf6)', paddingTop: 66 }}>
 
       {/* Hero */}
       <div style={{
