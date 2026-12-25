@@ -527,3 +527,52 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 [data-theme="dark"] .public-app .mobile-more-link { border-color:#496451; color:#e7f0e9; }
 [data-theme="dark"] .public-app .mobile-more-link svg { color:#fcd34d; }
 /* Footer keeps its existing black-and-gold identity. */
+
+/* Interior-page dark contrast corrections.
+   Keep page content, structure, maps and imagery unchanged. */
+[data-theme="dark"] .public-app .find-church-page,
+[data-theme="dark"] .public-app .guidelines-page {
+  background: var(--off-white) !important;
+  color: var(--text-dark);
+}
+[data-theme="dark"] .public-app .find-church-page [style*="background: var(--white"],
+[data-theme="dark"] .public-app .find-church-page [style*="background: '#f0fdf4'"],
+[data-theme="dark"] .public-app .find-church-page [style*="background: #f0fdf4"],
+[data-theme="dark"] .public-app .guidelines-page [style*="background: white"],
+[data-theme="dark"] .public-app .guidelines-page [style*="background: 'white'"],
+[data-theme="dark"] .public-app .guidelines-page [style*="background: #fff"] {
+  background: #17251c !important;
+  border-color: #35513d !important;
+  color: #e7f0e9 !important;
+}
+[data-theme="dark"] .public-app .find-church-page [style*="color: '#166534'"],
+[data-theme="dark"] .public-app .find-church-page [style*="color: #166534"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: var(--brand-deep"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: var(--text-mid"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: var(--text-dark"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: #111"],
+[data-theme="dark"] .public-app .guidelines-page [style*="color: #4b5563"] {
+  color: #c5d8ca !important;
+}
+[data-theme="dark"] .public-app .guidelines-page h1,
+[data-theme="dark"] .public-app .guidelines-page h2,
+[data-theme="dark"] .public-app .guidelines-page h3,
+[data-theme="dark"] .public-app .find-church-page h2,
+[data-theme="dark"] .public-app .find-church-page h3 {
+  color: #e7f0e9 !important;
+}
+[data-theme="dark"] .public-app .guidelines-page [style*="border-bottom"],
+[data-theme="dark"] .public-app .find-church-page [style*="border: 1.5px solid #e2e8f0"] {
+  border-color: #35513d !important;
+}
+[data-theme="dark"] .public-app .guidelines-page a,
+[data-theme="dark"] .public-app .find-church-page a:not([style*="color: white"]) {
+  color: #8bd3a5;
+}
+[data-theme="dark"] .public-app .find-church-page a[style*="background: #16a34a"] {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .public-app .guidelines-page [style*="background: rgba(10,38,18"],
+[data-theme="dark"] .public-app .find-church-page [style*="background: linear-gradient"] {
+  color: #ffffff;
+}
