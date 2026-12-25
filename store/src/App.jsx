@@ -79,6 +79,31 @@ function DetailModal({ item, onClose, onAdd }) {
   </section></div>
 }
 
+
+function BasketModal({ cart, onClose, onChangeQuantity, onRemove }) {
+  if (!cart) return null
+  const subtotal = cart.reduce((sum, line) => sum + Number(line.item.price || 0) * line.quantity, 0)
+  return <div className="modal-backdrop basket-backdrop" onMouseDown={onClose}>
+    <section className="basket-modal" onMouseDown={e => e.stopPropagation()}>
+      <div className="basket-heading"><div><span className="eyebrow">YOUR SELECTION</span><h2>Your basket</h2><p>{cart.reduce((sum,line)=>sum+line.quantity,0)} item(s)</p></div><button className="icon-button" onClick={onClose} aria-label="Close basket"><X/></button></div>
+      {cart.length === 0 ? <div className="basket-empty"><ShoppingBag size={28}/><h3>Your basket is empty.</h3><p>Explore the catalogue and add something to get started.</p><button className="button button-dark" onClick={onClose}>Continue browsing</button></div> :
+        <>
+          <div className="basket-lines">{cart.map(line => <article className="basket-line" key={line.item.id}>
+            <div className="basket-line-image">{line.item.image_url ? <img src={line.item.image_url} alt=""/> : <BookOpen/>}</div>
+            <div className="basket-line-copy"><strong>{line.item.name}</strong><span>{line.item.payment_required ? money(line.item.price) : 'Free'} each</span>
+              <div className="quantity-control"><button onClick={()=>onChangeQuantity(line.item.id,line.quantity-1)} aria-label="Decrease quantity">−</button><span>{line.quantity}</span><button onClick={()=>onChangeQuantity(line.item.id,line.quantity+1)} aria-label="Increase quantity" disabled={(!line.item.unlimited_stock && line.item.quantity_available != null && line.quantity >= line.item.quantity_available) || (line.item.max_per_order != null && line.quantity >= line.item.max_per_order)}>+</button></div>
+            </div>
+            <div className="basket-line-end"><strong>{money(Number(line.item.price || 0)*line.quantity)}</strong><button onClick={()=>onRemove(line.item.id)}>Remove</button></div>
+          </article>)}</div>
+          <div className="basket-summary"><div><span>Subtotal</span><strong>{money(subtotal)}</strong></div><p>Delivery fees, if applicable, are calculated during checkout.</p>
+            <button className="button button-dark button-wide" disabled>Checkout is coming next</button>
+            <small>Secure order creation and Paystack payment verification are being connected. No payment will be collected until checkout is ready.</small>
+          </div>
+        </>}
+    </section>
+  </div>
+}
+
 function AdminDashboard() {
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
@@ -267,6 +292,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
   const [cart, setCart] = useState([])
+  const [basketOpen, setBasketOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const isAdmin = window.location.pathname.startsWith('/admin')
   const isModerator = window.location.pathname.startsWith('/moderator')
@@ -283,11 +309,13 @@ function App() {
   }, [])
 
   const filtered = useMemo(() => items.filter(item => (active === 'all' || item.category === active) && `${item.name} ${item.description || ''}`.toLowerCase().includes(query.toLowerCase())), [items, active, query])
-  const addToCart = (item) => { setCart(old => [...old, item]); setSelected(null) }
+  const addToCart = (item) => { setCart(old => { const found = old.find(line => line.item.id === item.id); if (found) return old.map(line => line.item.id === item.id ? { ...line, quantity: line.quantity + 1 } : line); return [...old, { item, quantity: 1 }] }); setSelected(null); setBasketOpen(true) }
+  const changeCartQuantity = (id, quantity) => setCart(old => old.map(line => line.item.id !== id ? line : { ...line, quantity: Math.max(1, Math.min(quantity, line.item.max_per_order || (line.item.unlimited_stock || line.item.quantity_available == null ? 999 : line.item.quantity_available))) }))
+  const removeCartItem = (id) => setCart(old => old.filter(line => line.item.id !== id))
 
   if (isAdmin || isModerator) return <AdminDashboard/>
   return <>
-    <Header count={cart.length} onCart={() => document.getElementById('basket-note')?.scrollIntoView({ behavior: 'smooth' })}/>
+    <Header count={cart.reduce((sum,line)=>sum+line.quantity,0)} onCart={() => setBasketOpen(true)}/>
     <main>
       <section className="hero" style={{ backgroundImage: "linear-gradient(90deg, rgba(9,27,21,.92) 0%, rgba(9,27,21,.76) 48%, rgba(9,27,21,.30) 100%), url(\"https://i.supaimg.com/1739aa73-7db3-421e-bcc6-c1f2a1820361/3c84db62-9054-4214-96c8-5fb7820b8778.jpg\")" }}><div className="hero-grain"/><div className="hero-content"><div className="hero-kicker"><span/> THE OFFICIAL CCG WORLD STORE</div>
         <h1>Faith, resources<br/><em>& everything in between.</em></h1><p>Discover official applications, thoughtful publications and upcoming gatherings from the Christian Church of God Mission.</p>
@@ -304,10 +332,11 @@ function App() {
       <section className="feature-band" id="apps"><div className="feature-icon"><Smartphone size={27}/></div><div><span className="eyebrow">MADE FOR THE COMMUNITY</span><h2>Official CCG WORLD applications.</h2><p>Find the digital tools created to support worship, learning and connection across our community.</p></div><a href="#discover" className="round-link" aria-label="Explore applications"><ArrowUpRight/></a></section>
       <section className="event-band" id="events"><div><span className="eyebrow">GATHER WITH PURPOSE</span><h2>Be part of what’s next.</h2><p>Find upcoming CCG gatherings and secure your place through official event ticketing.</p></div><div className="event-art"><CalendarDays size={42}/><span>MEET · WORSHIP · GROW</span></div></section>
       <section className="newsletter section-wrap" id="publications"><div><span className="eyebrow">STAY IN THE KNOW</span><h2>New resources. Meaningful moments.</h2><p>Check back for new publications, presales and upcoming events.</p></div><a href="https://ccgworld.org" className="button button-outline">Visit CCG WORLD <ExternalLink size={15}/></a></section>
-      {cart.length > 0 && <div className="basket-note" id="basket-note"><ShoppingBag size={17}/><span>{cart.length} item{cart.length === 1 ? '' : 's'} in your basket</span><button onClick={() => setCart([])}>Clear</button></div>}
+
     </main>
     <footer className="site-footer"><Brand light/><span>© {new Date().getFullYear()} Christian Church of God Mission. All rights reserved.</span><a href="https://ccgworld.org">CCG WORLD <ArrowUpRight size={14}/></a></footer>
     <DetailModal item={selected} onClose={() => setSelected(null)} onAdd={addToCart}/>
+    {basketOpen && <BasketModal cart={cart} onClose={() => setBasketOpen(false)} onChangeQuantity={changeCartQuantity} onRemove={removeCartItem}/>}
   </>
 }
 
