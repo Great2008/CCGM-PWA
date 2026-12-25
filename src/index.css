@@ -470,3 +470,60 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 [data-theme="dark"] .artifact-footer-bottom {
   color: #c4d9c9 !important;
 }
+
+/* PUBLIC DARK THEME CONTRAST — scoped away from the separately mounted /admin app.
+   The homepage hero/greeting imagery is deliberately left unchanged. */
+[data-theme="dark"] .public-app {
+  --white:#17221b; --milk:#1b2820; --cream:#1a261f; --off-white:#0d1510;
+  --text-dark:#e7f0e9; --text-mid:#c0d2c5; --text-light:#a6bcad; --text-muted:#91a99a;
+  --brand-pale:#1b3022; --brand-mist:#14271b; --brand-dark:#8bd3a5;
+  --green-deep:#a6dcb7; --green-mid:#8bd3a5; --green-light:#a2e8b7;
+}
+[data-theme="dark"] .public-app .ccg-page-content {
+  color:var(--text-dark); background-color:var(--off-white);
+}
+[data-theme="dark"] .public-app .ccg-page-content .card,
+[data-theme="dark"] .public-app .ccg-page-content [style*="background: white"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background:white"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background: #fff"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background:#fff"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background: #f"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background:#f"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background: #e"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="background:#e"] {
+  background-color:var(--white)!important; color:var(--text-dark)!important; border-color:#30483a!important;
+}
+[data-theme="dark"] .public-app .ccg-page-content [style*="color: var(--brand-deep)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color:var(--brand-deep)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color: var(--brand-mid)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color:var(--brand-mid)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color: var(--text-dark)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color:var(--text-dark)"] {
+  color:var(--text-dark)!important;
+}
+[data-theme="dark"] .public-app .ccg-page-content [style*="color: var(--text-light)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color:var(--text-light)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color: var(--text-muted)"],
+[data-theme="dark"] .public-app .ccg-page-content [style*="color:var(--text-muted)"] {
+  color:var(--text-light)!important;
+}
+[data-theme="dark"] .public-app .ccg-page-content .section-title,
+[data-theme="dark"] .public-app .ccg-page-content h1,
+[data-theme="dark"] .public-app .ccg-page-content h2,
+[data-theme="dark"] .public-app .ccg-page-content h3,
+[data-theme="dark"] .public-app .ccg-page-content h4 { color:var(--text-dark); }
+[data-theme="dark"] .public-app .ccg-page-content input,
+[data-theme="dark"] .public-app .ccg-page-content textarea,
+[data-theme="dark"] .public-app .ccg-page-content select {
+  color:var(--text-dark)!important; background-color:#1b2a21!important; border-color:#496451!important;
+}
+[data-theme="dark"] .public-app .ccg-page-content input::placeholder,
+[data-theme="dark"] .public-app .ccg-page-content textarea::placeholder { color:#b0c2b5!important; opacity:1; }
+[data-theme="dark"] .public-app .ccg-page-content :is(input,textarea,select,button,a):focus-visible {
+  outline:2px solid #8bd3a5; outline-offset:2px;
+}
+[data-theme="dark"] .public-app .desktop-nav,
+[data-theme="dark"] .public-app .mobile-more-panel { color:#e7f0e9; }
+[data-theme="dark"] .public-app .mobile-more-link { border-color:#496451; color:#e7f0e9; }
+[data-theme="dark"] .public-app .mobile-more-link svg { color:#fcd34d; }
+/* Footer keeps its existing black-and-gold identity. */
