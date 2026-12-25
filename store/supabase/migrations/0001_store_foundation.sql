@@ -264,44 +264,44 @@ alter table public.store_fulfilments enable row level security;
 alter table public.store_verification_logs enable row level security;
 alter table public.store_inventory_logs enable row level security;
 
-create policy "Public reads active categories" on public.store_categories for select using (is_active);
-create policy "Staff manages categories" on public.store_categories for all using (store_private.is_staff()) with check (public.store_is_staff());
-create policy "Public reads published products" on public.store_products for select using (status = 'published');
-create policy "Staff manages products" on public.store_products for all using (public.store_is_staff()) with check (public.store_is_staff());
-create policy "Public reads active variants" on public.store_product_variants for select using (is_active and exists (select 1 from public.store_products p where p.id = product_id and p.status = 'published'));
-create policy "Staff manages variants" on public.store_product_variants for all using (public.store_is_staff()) with check (public.store_is_staff());
-create policy "Staff reads staff roster" on public.store_staff for select using (user_id = auth.uid() or public.store_is_staff());
-create policy "Super admins manage staff" on public.store_staff for all using (public.store_is_staff(array['super_admin'])) with check (public.store_is_staff(array['super_admin']));
-create policy "Staff manages assignments" on public.store_moderator_assignments for all using (public.store_is_staff()) with check (public.store_is_staff());
-create policy "Customers read own orders" on public.store_orders for select using (customer_id = auth.uid());
-create policy "Staff and assigned moderators read orders" on public.store_orders for select using (store_private.can_access_order(id));
+create policy "Public reads active categories" on public.store_categories for select to anon, authenticated using (is_active);
+create policy "Staff manages categories" on public.store_categories for all using (store_private.is_staff()) with check (store_private.is_staff());
+create policy "Public reads published products" on public.store_products for select to anon, authenticated using (status = 'published');
+create policy "Staff manages products" on public.store_products for all using (store_private.is_staff()) with check (store_private.is_staff());
+create policy "Public reads active variants" on public.store_product_variants for select to anon, authenticated using (is_active and exists (select 1 from public.store_products p where p.id = product_id and p.status = 'published'));
+create policy "Staff manages variants" on public.store_product_variants for all using (store_private.is_staff()) with check (store_private.is_staff());
+create policy "Staff reads staff roster" on public.store_staff for select to authenticated using (user_id = auth.uid() or store_private.is_staff());
+create policy "Super admins manage staff" on public.store_staff for all using (store_private.is_staff(array['super_admin'])) with check (store_private.is_staff(array['super_admin']));
+create policy "Staff manages assignments" on public.store_moderator_assignments for all using (store_private.is_staff()) with check (store_private.is_staff());
+create policy "Customers read own orders" on public.store_orders for select to authenticated using (customer_id = auth.uid());
+create policy "Staff and assigned moderators read orders" on public.store_orders for select to authenticated using (store_private.can_access_order(id));
 create policy "Staff reads order items" on public.store_order_items for select using (
-  public.store_is_staff() or exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid())
+  store_private.is_staff() or exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid())
   or store_private.can_moderate_product(product_id)
 );
 create policy "Customers read own payments" on public.store_payments for select using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
-create policy "Staff reads payments" on public.store_payments for select using (public.store_is_staff());
+create policy "Staff reads payments" on public.store_payments for select using (store_private.is_staff());
 create policy "Customers read own receipts" on public.store_receipts for select using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
-create policy "Staff reads receipts" on public.store_receipts for select using (public.store_is_staff());
+create policy "Staff reads receipts" on public.store_receipts for select using (store_private.is_staff());
 create policy "Customers read own entitlements" on public.store_entitlements for select using (
   exists (select 1 from public.store_order_items oi join public.store_orders o on o.id = oi.order_id where oi.id = order_item_id and o.customer_id = auth.uid())
 );
 create policy "Staff and assigned moderators read entitlements" on public.store_entitlements for select using (
-  public.store_is_staff() or exists (
+  store_private.is_staff() or exists (
     select 1 from public.store_order_items oi
     where oi.id = order_item_id and public.store_can_moderate_product(oi.product_id)
   )
 );
 create policy "Staff and assigned moderators read fulfilments" on public.store_fulfilments for select using (
-  public.store_is_staff() or exists (
+  store_private.is_staff() or exists (
     select 1 from public.store_order_items oi
     where oi.id = order_item_id and public.store_can_moderate_product(oi.product_id)
   )
 );
 create policy "Staff and assigned moderators read verification logs" on public.store_verification_logs for select using (
-  public.store_is_staff() or (moderator_id = auth.uid())
+  store_private.is_staff() or (moderator_id = auth.uid())
 );
-create policy "Staff reads inventory logs" on public.store_inventory_logs for select using (public.store_is_staff());
+create policy "Staff reads inventory logs" on public.store_inventory_logs for select using (store_private.is_staff());
 
 -- No client-side INSERT/UPDATE/DELETE policies are intentionally granted for
 -- orders, payments, receipts, entitlements, fulfilments or inventory.
