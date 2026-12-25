@@ -279,11 +279,11 @@ create policy "Staff reads order items" on public.store_order_items for select t
   store_private.is_staff() or exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid())
   or store_private.can_moderate_product(product_id)
 );
-create policy "Customers read own payments" on public.store_payments for select using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
+create policy "Customers read own payments" on public.store_payments for select to authenticated using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
 create policy "Staff reads payments" on public.store_payments for select to authenticated using (store_private.is_staff());
-create policy "Customers read own receipts" on public.store_receipts for select using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
+create policy "Customers read own receipts" on public.store_receipts for select to authenticated using (exists (select 1 from public.store_orders o where o.id = order_id and o.customer_id = auth.uid()));
 create policy "Staff reads receipts" on public.store_receipts for select to authenticated using (store_private.is_staff());
-create policy "Customers read own entitlements" on public.store_entitlements for select using (
+create policy "Customers read own entitlements" on public.store_entitlements for select to authenticated using (
   exists (select 1 from public.store_order_items oi join public.store_orders o on o.id = oi.order_id where oi.id = order_item_id and o.customer_id = auth.uid())
 );
 create policy "Staff and assigned moderators read entitlements" on public.store_entitlements for select to authenticated using (
