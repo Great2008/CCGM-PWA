@@ -128,3 +128,34 @@
 .account-footer{padding:24px;text-align:center;background:#10271f;color:#aab8ac;font-size:10px}
 .account-footer a{color:#e5e8df}
 @media(max-width:560px){.account-top{padding:0 18px}.account-content{margin:38px auto 48px}.account-panel{padding:24px 19px}.account-toolbar{align-items:flex-start;flex-direction:column}.account-order{padding:16px}.account-order-total{gap:7px}.account-order-total strong{font-size:11px}.account-entitlement{grid-template-columns:1fr}.account-code{justify-content:flex-start}.account-item-title{flex-direction:column;gap:5px}}
+
+
+/* Ticket and collection verification workspace */
+.verification-layout{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start}
+.verification-panel,.verification-side{background:#fff;border:1px solid #e5eae3;padding:24px}
+.verification-title{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.verification-title h2{font:700 20px Manrope;color:#234333;margin:0 0 5px}
+.verification-title p{font-size:11px;color:#879188;margin:0;line-height:1.6}
+.verification-search{display:flex;gap:9px;margin-bottom:16px}
+.verification-search input{min-width:0;flex:1;border:1px solid #dfe4dc;padding:13px;font-size:12px;outline:0}
+.verification-search input:focus{border-color:#718b76}
+.verification-search .button{flex:none}
+.verification-empty{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#879188;background:#f7f8f4;padding:20px}
+.verification-empty p{max-width:360px;font-size:11px;line-height:1.7}
+.verification-results{display:grid;gap:12px;margin-top:15px}
+.verification-card{border:1px solid #e8ece5;padding:17px}
+.verification-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.verification-card-head h3{font:700 15px Manrope;color:#284633;margin:7px 0}
+.verification-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px 0}
+.verification-details>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.verification-details span{font-size:9px;color:#89938a}
+.verification-details strong{font-size:11px;color:#42564a;overflow-wrap:anywhere}
+.verification-actions{display:flex;align-items:flex-end;gap:10px;border-top:1px solid #edf0eb;padding-top:13px}
+.verification-actions label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#66746a;flex:1}
+.verification-actions input{width:100%;padding:10px;border:1px solid #dfe4dc;font-size:12px}
+.verification-closed{font-size:11px;color:#8b6c50;background:#f5f0e7;padding:10px;margin:0}
+.verification-side{position:sticky;top:95px}
+.verification-side h3{font:700 18px Manrope;color:#244331;margin:12px 0}
+.verification-side ul{padding-left:18px;color:#748078;font-size:11px;line-height:1.8;margin:0 0 22px}
+@media(max-width:800px){.verification-layout{grid-template-columns:1fr}.verification-side{position:static}}
+@media(max-width:560px){.verification-panel,.verification-side{padding:17px}.verification-search{flex-direction:column}.verification-search .button{width:100%}.verification-card{padding:13px}.verification-actions{flex-direction:column;align-items:stretch}.verification-actions .button{width:100%}}
