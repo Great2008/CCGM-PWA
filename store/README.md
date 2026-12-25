@@ -44,7 +44,7 @@ npm run preview
 
 The public catalogue and listing-management dashboard are connected to Supabase. Secure checkout creates stock reservations and Paystack transactions. Paystack webhook and return-verification Edge Functions independently verify successful transactions before the database records payment, updates balances, creates receipts and issues event tickets, collection vouchers or digital entitlements.
 
-Customer order access and assignment-scoped moderator verification are implemented. QR-camera scanning, transactional email delivery, balance-payment checkout and the full admin order-management interface remain in progress. Payment emails and live transactions require the relevant provider secrets and configuration; do not treat a redirect alone as proof of payment.
+Customer order access and assignment-scoped moderator verification are implemented. Transactional email delivery, balance-payment checkout and the full admin order-management interface remain in progress. Ticket and voucher QR codes are shown in customer accounts, and moderators can scan them using a supported mobile browser. Payment emails and live transactions require the relevant provider secrets and configuration; do not treat a redirect alone as proof of payment.
 
 A GitHub Actions workflow at `.github/workflows/store-build.yml` runs the Vite production build for Store changes.
 
