@@ -159,3 +159,11 @@
 .verification-side ul{padding-left:18px;color:#748078;font-size:11px;line-height:1.8;margin:0 0 22px}
 @media(max-width:800px){.verification-layout{grid-template-columns:1fr}.verification-side{position:static}}
 @media(max-width:560px){.verification-panel,.verification-side{padding:17px}.verification-search{flex-direction:column}.verification-search .button{width:100%}.verification-card{padding:13px}.verification-actions{flex-direction:column;align-items:stretch}.verification-actions .button{width:100%}}
+
+
+/* QR entitlement presentation and camera scanner */
+.entitlement-qr{width:92px;height:92px;object-fit:contain;background:#fff;border:1px solid #e5eae3;padding:5px}
+.qr-scanner{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:14px;align-items:center;background:#f4f6f1;border:1px solid #e4e9e1;padding:14px;margin:0 0 16px}
+.qr-scanner video{width:100%;max-height:280px;object-fit:cover;background:#15251d;aspect-ratio:4/3}
+.qr-scanner p{font-size:11px;line-height:1.6;color:#758178}
+@media(max-width:560px){.qr-scanner{grid-template-columns:1fr}.qr-scanner video{max-height:230px}.entitlement-qr{width:100px;height:100px}}
