@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
     const paystack = await paystackResponse.json();
     if (!paystackResponse.ok || !paystack.status || !paystack.data?.authorization_url) {
       console.error("Paystack initialization failed:", paystack);
-      return json({ error: "Payment could not be started. Your stock reservation will expire automatically." }, 502, origin);
+      return json({ error: "Payment could not be started. A temporary stock hold may remain while checkout is reviewed; please avoid repeated attempts." }, 502, origin);
     }
 
     const saved = await fetch(`${supabaseUrl}/rest/v1/store_payments?id=eq.${order.payment_id}`, {
