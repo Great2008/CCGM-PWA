@@ -524,6 +524,105 @@ function CustomerAccount() {
   </main>
 }
 
+
+function ModeratorDashboard() {
+  const [session,setSession]=useState(null)
+  const [checking,setChecking]=useState(true)
+  const [allowed,setAllowed]=useState(false)
+  const [email,setEmail]=useState('')
+  const [password,setPassword]=useState('')
+  const [authError,setAuthError]=useState('')
+  const [query,setQuery]=useState('')
+  const [results,setResults]=useState([])
+  const [searching,setSearching]=useState(false)
+  const [busyId,setBusyId]=useState('')
+  const [quantities,setQuantities]=useState({})
+  const [notice,setNotice]=useState('')
+  const [error,setError]=useState('')
+
+  useEffect(()=>{
+    if(!supabase){setChecking(false);return}
+    let active=true
+    supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setChecking(false)}})
+    const {data:listener}=supabase.auth.onAuthStateChange((_event,next)=>{if(active)setSession(next)})
+    return ()=>{active=false;listener.subscription.unsubscribe()}
+  },[])
+
+  useEffect(()=>{
+    if(!session?.user){setAllowed(false);return}
+    let active=true
+    Promise.all([
+      supabase.from('profiles').select('role,suspended').eq('id',session.user.id).maybeSingle(),
+      supabase.from('store_staff').select('role,is_active').eq('user_id',session.user.id).maybeSingle()
+    ]).then(([profile,staff])=>{
+      if(!active)return
+      const profileRole=profile.data?.suspended?'':profile.data?.role||''
+      const staffRole=staff.data?.is_active?staff.data.role:''
+      setAllowed(['super_admin','admin','store_admin','moderator'].includes(profileRole)||['super_admin','store_admin','moderator'].includes(staffRole))
+      setChecking(false)
+    })
+    return ()=>{active=false}
+  },[session?.user?.id])
+
+  const signIn=async(event)=>{
+    event.preventDefault();setAuthError('')
+    const {error:signInError}=await supabase.auth.signInWithPassword({email:email.trim(),password})
+    if(signInError)setAuthError(signInError.message)
+  }
+  const search=async(event)=>{
+    event?.preventDefault()
+    if(!supabase||query.trim().length<2){setError('Enter at least two characters to search.');return}
+    setSearching(true);setError('');setNotice('')
+    const {data,error:searchError}=await supabase.rpc('store_search_entitlements',{p_query:query.trim()})
+    if(searchError){setError(searchError.message);setResults([])}
+    else setResults(Array.isArray(data)?data:[])
+    setSearching(false)
+  }
+  const process=async(item,action)=>{
+    if(busyId)return
+    const quantity=action==='collect'?Number(quantities[item.id]||1):1
+    if(action==='collect'&&(!Number.isInteger(quantity)||quantity<1||quantity>item.remaining_quantity)){setError('Enter a valid collection quantity.');return}
+    setBusyId(item.id);setError('');setNotice('')
+    const {data,error:actionError}=await supabase.rpc('store_process_entitlement',{
+      p_entitlement_id:item.id,p_action:action,p_quantity:quantity,p_notes:null
+    })
+    if(actionError)setError(actionError.message)
+    else{
+      setNotice(action==='collect'?'Collection recorded successfully.':'Ticket admission recorded successfully.')
+      setResults(old=>old.map(row=>row.id===item.id?{...row,status:data.status,remaining_quantity:data.remaining_quantity}:row))
+    }
+    setBusyId('')
+  }
+
+  return <AdminFrame>
+    <div className="admin-heading"><span className="eyebrow">CCG WORLD STORE · FULFILMENT</span><h1>Tickets & collection.</h1><p>Find a purchaser or scan/enter a ticket or voucher code to verify an entitlement.</p></div>
+    {!isSupabaseConfigured?<div className="form-panel"><h2>Store connection required</h2></div>
+    :checking?<div className="form-panel">Checking your CCG WORLD account…</div>
+    :!session?<div className="form-panel auth-panel"><span className="eyebrow">CCG WORLD ACCOUNT</span><h2>Sign in to verify purchases</h2><p>Use your assigned CCG WORLD account.</p><form onSubmit={signIn}>
+      <label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label>
+      <label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label>
+      {authError&&<p className="form-error">{authError}</p>}<button className="button button-dark button-wide" type="submit">Sign in <ArrowRight size={16}/></button>
+    </form></div>
+    :!allowed?<div className="form-panel"><h2>Verification access is not assigned.</h2><p>Ask a Store administrator to grant moderator access or assign products to your account.</p><button className="button button-outline" onClick={()=>supabase.auth.signOut()}>Sign out <LogOut size={15}/></button></div>
+    :<div className="verification-layout">
+      <div className="verification-panel"><div className="verification-title"><div className="account-icon"><ShieldCheck size={22}/></div><div><h2>Verify a ticket or voucher</h2><p>Search by code, attendee, purchaser, order reference or product name.</p></div></div>
+        <form className="verification-search" onSubmit={search}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Enter code or purchaser name…" autoComplete="off"/><button className="button button-dark" type="submit" disabled={searching}>{searching?'Searching…':<><Search size={16}/> Search</>}</button></form>
+        {notice&&<p className="account-message">{notice}</p>}{error&&<p className="form-error">{error}</p>}
+        {results.length===0&&!searching?<div className="verification-empty"><Ticket size={25}/><p>Search results will appear here. Only items within your assigned verification scope will be shown.</p></div>
+        :<div className="verification-results">{results.map(item=><article className="verification-card" key={item.id}>
+          <div className="verification-card-head"><div><span className="eyebrow">{item.entitlement_type.replace('_',' ')} · {item.entitlement_number}</span><h3>{item.product_name}</h3></div><span className={`order-status status-${item.status}`}>{item.status.replace('_',' ')}</span></div>
+          <div className="verification-details"><div><span>Attendee / holder</span><strong>{item.holder_name||item.customer_name}</strong></div><div><span>Purchaser</span><strong>{item.customer_name}</strong></div><div><span>Order</span><strong>{item.order_reference}</strong></div><div><span>Quantity remaining</span><strong>{item.remaining_quantity} / {item.quantity_covered}</strong></div></div>
+          {item.status==='valid'||item.status==='partially_collected'?<div className="verification-actions">
+            {item.entitlement_type==='collection_voucher'?<><label>Quantity to collect<input type="number" min="1" max={item.remaining_quantity} value={quantities[item.id]||1} onChange={e=>setQuantities(old=>({...old,[item.id]:e.target.value}))}/></label><button className="button button-dark" disabled={busyId===item.id} onClick={()=>process(item,'collect')}>{busyId===item.id?'Saving…':'Record collection'}</button></>
+            :item.entitlement_type==='event_ticket'?<button className="button button-dark" disabled={busyId===item.id} onClick={()=>process(item,'redeem')}>{busyId===item.id?'Saving…':'Admit attendee'}</button>:<span className="muted">This entitlement is not collected at an event desk.</span>}
+          </div>:<p className="verification-closed">This entitlement has already been used or is no longer valid.</p>}
+        </article>)}</div>}
+      </div>
+      <div className="verification-side"><span className="eyebrow">MODERATOR GUIDANCE</span><h3>Check before confirming.</h3><ul><li>Match the attendee or purchaser name.</li><li>Confirm the product and order reference.</li><li>For split vouchers, record only the quantity handed over.</li><li>Each event ticket can admit one attendee once.</li></ul><button className="button button-outline" onClick={()=>supabase.auth.signOut()}>Sign out <LogOut size={15}/></button></div>
+    </div>}
+  </AdminFrame>
+}
+
 function AdminFrame({ children }) {
   return <main className="admin-shell"><div className="admin-top"><Brand/><div className="admin-top-actions"><a className="back-link" href="/">Back to storefront <ArrowUpRight size={15}/></a></div></div>{children}</main>
 }
@@ -574,7 +673,8 @@ function App() {
 
   if (isPaymentVerify) return <PaymentResult/>
   if (isAccount) return <CustomerAccount/>
-  if (isAdmin || isModerator) return <AdminDashboard/>
+  if (isAdmin) return <AdminDashboard/>
+  if (isModerator) return <ModeratorDashboard/>
   return <>
     <Header count={cart.reduce((sum,line)=>sum+line.quantity,0)} onCart={() => setBasketOpen(true)}/>
     <main>
