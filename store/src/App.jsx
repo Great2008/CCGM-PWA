@@ -187,7 +187,7 @@ function CheckoutModal({ cart, onClose }) {
       {error && <p className="checkout-error" role="alert">{error}</p>}
       <div className="checkout-total"><span>Estimated subtotal</span><strong>{money(subtotal)}</strong></div>
       <button className="button button-dark button-wide" type="submit">Review order details <ArrowRight size={16}/></button>
-      <small className="checkout-disclaimer">This step does not charge you or reserve stock. Payment will only begin after secure checkout is connected.</small>
+      <small className="checkout-disclaimer">No payment is taken until you continue to Paystack. Stock is reserved for a limited checkout period once secure payment begins.</small>
     </form>}
   </section></div>
 }
