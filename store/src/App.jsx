@@ -26,8 +26,7 @@ const listingType = { apps: 'app', publications: 'physical', events: 'event', re
 
 function Brand({ light = false }) {
   return <a className={`brand ${light ? 'brand-light' : ''}`} href="/" aria-label="CCG WORLD Store home">
-    <span className="brand-mark"><Church size={19} strokeWidth={1.8}/></span>
-    <span><strong>CCG WORLD</strong><small>OFFICIAL STORE</small></span>
+    <img className="brand-logo" src="https://i.supaimg.com/1739aa73-7db3-421e-bcc6-c1f2a1820361/e32e19d8-2f8d-4e6d-bcd9-e45a103bb5a3.jpg" alt="CCG WORLD Store logo" />
   </a>
 }
 
@@ -287,7 +286,7 @@ function App() {
   return <>
     <Header count={cart.length} onCart={() => document.getElementById('basket-note')?.scrollIntoView({ behavior: 'smooth' })}/>
     <main>
-      <section className="hero"><div className="hero-grain"/><div className="hero-content"><div className="hero-kicker"><span/> THE OFFICIAL CCG WORLD STORE</div>
+      <section className="hero" style={{ backgroundImage: "linear-gradient(90deg, rgba(9,27,21,.92) 0%, rgba(9,27,21,.76) 48%, rgba(9,27,21,.30) 100%), url(\"https://i.supaimg.com/1739aa73-7db3-421e-bcc6-c1f2a1820361/3c84db62-9054-4214-96c8-5fb7820b8778.jpg\")" }}><div className="hero-grain"/><div className="hero-content"><div className="hero-kicker"><span/> THE OFFICIAL CCG WORLD STORE</div>
         <h1>Faith, resources<br/><em>& everything in between.</em></h1><p>Discover official applications, thoughtful publications and upcoming gatherings from the Christian Church of God Mission.</p>
         <a className="button button-light" href="#discover">Explore the store <ArrowDownRight size={17}/></a></div>
         <div className="hero-aside"><span>01 / 03</span><div className="hero-line"/><span>OFFICIAL · PURPOSEFUL · CONNECTED</span></div><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
