@@ -36,3 +36,5 @@
 .admin-shell>.admin-heading{max-width:1120px}
 @media(max-width:800px){.admin-main{padding:18px}.admin-toolbar{align-items:flex-start}.admin-listing{gap:10px}.admin-listing-image{width:52px;height:52px}}
 @media(max-width:560px){.admin-main{padding:16px 12px}.admin-toolbar{flex-direction:column}.toolbar-actions{width:100%;justify-content:flex-end}.admin-listing-copy h3{font-size:12px}.admin-listing-copy p{font-size:10px}.admin-listing-actions{gap:3px}.admin-listing-actions .icon-button{width:32px;height:32px}.editor-heading{padding:18px}.editor-form{padding:18px}.admin-modal-backdrop{padding:8px}.admin-editor{margin:8px auto}.auth-panel{margin:30px auto}}
+
+.brand-logo{display:block;width:148px;height:48px;object-fit:contain;object-position:left center}.hero{background-size:cover;background-position:center right;background-repeat:no-repeat}.hero:after{background:linear-gradient(90deg,rgba(9,27,21,.08),transparent 70%)}@media(max-width:560px){.brand-logo{width:126px;height:42px}.hero{background-position:62% center}}
