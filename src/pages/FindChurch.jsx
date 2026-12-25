@@ -1,6 +1,41 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import supabase from '../lib/supabase'
+import { useHomepageContent } from '../hooks/useContent'
 import SEO from '../components/SEO'
 
 export default function FindChurch() {
+  const { data: homepage } = useHomepageContent()
+  const [branches, setBranches] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    let active = true
+    supabase.from('church_branches')
+      .select('id,name,location,country')
+      .eq('active', true)
+      .order('name')
+      .then(({ data, error: queryError }) => {
+        if (!active) return
+        if (queryError) setError('We could not load church branches right now. Please try again later.')
+        setBranches(data || [])
+        setLoading(false)
+      })
+    return () => { active = false }
+  }, [])
+
+  const visibleBranches = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return branches
+    return branches.filter(branch =>
+      [branch.name, branch.location, branch.country].filter(Boolean).join(' ').toLowerCase().includes(q)
+    )
+  }, [branches, search])
+
+  const serviceTimes = (homepage.serviceTimes || []).filter(item => item.name || item.time)
+
   return (
     <>
       <SEO
@@ -9,129 +44,96 @@ export default function FindChurch() {
         path="/find-church"
       />
       <div style={{ minHeight: '100vh', background: 'var(--cream)', paddingTop: 66 }}>
-
-      {/* Header */}
-      <div style={{
-        background: 'linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-mid) 100%)',
-        padding: 'clamp(40px,8vw,80px) 5% 44px',
-        position: 'relative', overflow: 'hidden',
-      }}>
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle at 70% 50%, rgba(37,99,235,0.2) 0%, transparent 60%)', pointerEvents: 'none' }} />
-        <div style={{ maxWidth: 1160, margin: '0 auto', position: 'relative' }}>
-          <span className="section-label">Worship With Us</span>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'clamp(1.8rem,4vw,2.8rem)', color: 'white', margin: '6px 0 12px', lineHeight: 1.2 }}>
-            ⛪ Find a CCGM Branch
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.7)', maxWidth: 520, fontSize: '0.95rem', lineHeight: 1.7 }}>
-            Christian Church Of God Mission has branches across multiple locations. Find the one closest to you and join us for worship.
-          </p>
-          <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.1)', padding: '8px 16px', borderRadius: 30, fontSize: '0.8rem', color: 'rgba(255,255,255,0.85)', fontWeight: 600 }}>
-              📅 Sabbath Services: Saturday
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.2)', padding: '8px 16px', borderRadius: 30, fontSize: '0.8rem', color: '#fcd34d', fontWeight: 600, border: '1px solid rgba(245,158,11,0.3)' }}>
-              🕘 Sabbath School: 9:00 AM
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.2)', padding: '8px 16px', borderRadius: 30, fontSize: '0.8rem', color: '#fcd34d', fontWeight: 600, border: '1px solid rgba(245,158,11,0.3)' }}>
-              ✝️ Divine Service: 11:00 AM
+        <div style={{
+          background: 'linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-mid) 100%)',
+          padding: 'clamp(40px,8vw,80px) 5% 44px',
+          position: 'relative', overflow: 'hidden',
+        }}>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle at 70% 50%, rgba(37,99,235,0.2) 0%, transparent 60%)', pointerEvents: 'none' }} />
+          <div style={{ maxWidth: 1160, margin: '0 auto', position: 'relative' }}>
+            <span className="section-label">Worship With Us</span>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'clamp(1.8rem,4vw,2.8rem)', color: 'white', margin: '6px 0 12px', lineHeight: 1.2 }}>
+              ⛪ Find a CCGM Branch
+            </h1>
+            <p style={{ color: 'rgba(255,255,255,0.7)', maxWidth: 520, fontSize: '0.95rem', lineHeight: 1.7 }}>
+              Find a church branch and join us for worship. Branch information is maintained by the CCG World team.
+            </p>
+            <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.1)', padding: '8px 16px', borderRadius: 30, fontSize: '0.8rem', color: 'rgba(255,255,255,0.85)', fontWeight: 600 }}>
+                ⛪ {branches.length} active {branches.length === 1 ? 'branch' : 'branches'}
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Map + Info */}
-      <div style={{ maxWidth: 1160, margin: '0 auto', padding: '32px 5% 60px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 24, alignItems: 'start' }} className="finder-grid">
-
-          {/* Map embed */}
-          <div style={{
-            borderRadius: 18, overflow: 'hidden',
-            boxShadow: 'var(--shadow-md)',
-            border: '1.5px solid #e2e8f0',
-            background: 'var(--brand-pale)',
-          }}>
-            <iframe src="https://www.google.com/maps/d/u/0/embed?mid=1tWza1b6vxcVuFD40QnrYNpY66a0qb0E&ehbc=2E312F&noprof=1"
-              width="100%"
-              height="520"
-              style={{ border: 'none', display: 'block' }}
-              allowFullScreen
-              loading="lazy"
-              title="CCGM Branch Locations"
-            />
-          </div>
-
-          {/* Sidebar */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-            {/* How to use */}
-            <div style={{ background: 'var(--white, white)', borderRadius: 14, padding: '18px 20px', boxShadow: 'var(--shadow-sm)', border: '1.5px solid #e2e8f0' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, color: 'var(--brand-deep)', fontSize: '0.95rem', marginBottom: 12 }}>
-                🗺️ Using the Map
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {[
-                  { icon: '📍', text: 'Click any pin to see branch details' },
-                  { icon: '🔍', text: 'Use the search box inside the map to find your area' },
-                  { icon: '↗️', text: 'Click the expand icon for full-screen view' },
-                  { icon: '🗺️', text: 'Click "Get Directions" on a pin for navigation' },
-                ].map((tip, i) => (
-                  <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: '1rem', flexShrink: 0, marginTop: 1 }}>{tip.icon}</span>
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-mid)', lineHeight: 1.5 }}>{tip.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Service times */}
-            <div style={{ background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-mid))', borderRadius: 14, padding: '18px 20px', color: 'white' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '0.95rem', marginBottom: 14 }}>
-                🕐 Service Times
-              </div>
-              {[
-                { day: 'Sabbath School', time: '9:00 AM', icon: '📖' },
-                { day: 'Divine Service', time: '11:00 AM', icon: '✝️' },
-                { day: 'Evening Service', time: '6:00 PM', icon: '🌙' },
-                { day: 'Prayer Meeting', time: 'Wednesday 6PM', icon: '🙏' },
-              ].map((s, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: i < 3 ? '1px solid rgba(255,255,255,0.08)' : 'none' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span>{s.icon}</span>
-                    <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.8)' }}>{s.day}</span>
-                  </div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold)' }}>{s.time}</span>
+        <div style={{ maxWidth: 1160, margin: '0 auto', padding: '32px 5% 60px' }}>
+          <div className="finder-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 24, alignItems: 'start' }}>
+            <section style={{ borderRadius: 18, padding: 22, boxShadow: 'var(--shadow-md)', border: '1.5px solid var(--border, #e2e8f0)', background: 'var(--white, white)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 18 }}>
+                <div>
+                  <h2 style={{ margin: 0, color: 'var(--text-dark)', fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>Church branches</h2>
+                  <p style={{ margin: '5px 0 0', color: 'var(--text-mid)', fontSize: '.85rem' }}>Search by branch name, city or country.</p>
                 </div>
-              ))}
-            </div>
-
-            {/* Contact CTA */}
-            <div style={{ background: '#f0fdf4', borderRadius: 14, padding: '18px 20px', border: '1.5px solid #bbf7d0' }}>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, color: '#166534', fontSize: '0.95rem', marginBottom: 8 }}>
-                🤝 New Here?
+                <input
+                  type="search"
+                  value={search}
+                  onChange={event => setSearch(event.target.value)}
+                  placeholder="Search branches…"
+                  aria-label="Search church branches"
+                  style={{ minWidth: 220, maxWidth: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid var(--border, #d1d5db)', background: 'var(--white, white)', color: 'var(--text-dark)' }}
+                />
               </div>
-              <p style={{ fontSize: '0.82rem', color: '#166534', lineHeight: 1.6, marginBottom: 14 }}>
-                We'd love to welcome you! Reach out to us before your first visit.
-              </p>
-              <a href="/contact" style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                padding: '10px 18px', borderRadius: 30, background: '#16a34a',
-                color: 'white', fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none',
-                fontFamily: 'var(--font-body)', transition: 'opacity 0.2s',
-              }}>
-                📧 Contact Us
-              </a>
-            </div>
 
+              {loading ? (
+                <div style={{ padding: 42, textAlign: 'center', color: 'var(--text-mid)' }}>Loading church branches…</div>
+              ) : error ? (
+                <div role="alert" style={{ padding: 24, color: 'var(--text-mid)' }}>{error}</div>
+              ) : visibleBranches.length === 0 ? (
+                <div style={{ padding: 42, textAlign: 'center', color: 'var(--text-mid)' }}>
+                  <div style={{ fontSize: '2rem', marginBottom: 10 }}>⛪</div>
+                  {branches.length ? 'No branches match your search.' : 'Branch locations will appear here once they have been added by the church team.'}
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))', gap: 14 }}>
+                  {visibleBranches.map(branch => {
+                    const place = [branch.name, branch.location, branch.country].filter(Boolean).join(', ')
+                    const directions = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place)
+                    return (
+                      <article key={branch.id} style={{ border: '1px solid var(--border, #e2e8f0)', borderRadius: 14, padding: 18, background: 'var(--cream, #f8faf8)' }}>
+                        <div style={{ fontSize: '1.35rem', marginBottom: 8 }}>📍</div>
+                        <h3 style={{ margin: '0 0 5px', color: 'var(--text-dark)', fontSize: '1rem' }}>{branch.name}</h3>
+                        {(branch.location || branch.country) && <p style={{ margin: '0 0 14px', color: 'var(--text-mid)', fontSize: '.84rem' }}>{[branch.location, branch.country].filter(Boolean).join(', ')}</p>}
+                        <a href={directions} target="_blank" rel="noreferrer" style={{ color: 'var(--brand-mid)', fontWeight: 700, fontSize: '.82rem' }}>Get directions ↗</a>
+                      </article>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+
+            <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-mid))', borderRadius: 14, padding: '18px 20px', color: 'white' }}>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '.95rem', margin: '0 0 14px' }}>🕐 Service Times</h2>
+                {serviceTimes.length ? serviceTimes.map((service, index) => (
+                  <div key={service.day || index} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: index < serviceTimes.length - 1 ? '1px solid rgba(255,255,255,0.12)' : 'none' }}>
+                    <span style={{ fontSize: '.82rem', color: 'rgba(255,255,255,0.85)' }}>{service.icon || '⛪'} {service.name || service.day}</span>
+                    <span style={{ fontSize: '.82rem', fontWeight: 700, color: 'var(--gold)', textAlign: 'right' }}>{service.time || service.day}</span>
+                  </div>
+                )) : <p style={{ margin: 0, fontSize: '.84rem', color: 'rgba(255,255,255,.8)' }}>Please contact the church for current service times.</p>}
+              </div>
+
+              <div style={{ background: 'var(--brand-pale)', borderRadius: 14, padding: '18px 20px', border: '1px solid var(--border, #d1e7d6)' }}>
+                <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, color: 'var(--text-dark)', fontSize: '.95rem', margin: '0 0 8px' }}>🤝 New Here?</h2>
+                <p style={{ fontSize: '.82rem', color: 'var(--text-mid)', lineHeight: 1.6, margin: '0 0 14px' }}>We would love to welcome you. Contact us before your first visit.</p>
+                <Link to="/contact" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 18px', borderRadius: 30, background: 'var(--brand-mid)', color: 'white', fontWeight: 700, fontSize: '.82rem', textDecoration: 'none' }}>Contact Us</Link>
+              </div>
+            </aside>
           </div>
         </div>
+        <style>{`
+          @media(max-width:860px) { .finder-grid { grid-template-columns: 1fr !important; } }
+        `}</style>
       </div>
-
-      <style>{`
-        @media(max-width:860px) {
-          .finder-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
-    </div>
     </>
   )
 }
