@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
   if (idempotencyKey.length < 16 || idempotencyKey.length > 128) return json({ error: "Invalid checkout reference." }, 400, origin);
 
   try {
-    const rpcResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/create_checkout_order`, {
+    const rpcResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/store_create_checkout_order`, {
       method: "POST",
       headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p_payload: body, p_idempotency_key: idempotencyKey }),
