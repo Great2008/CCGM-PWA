@@ -6,7 +6,7 @@ A standalone React + Vite application in the CCGM PWA monorepo, intended for **h
 
 - Independent Vite app and dependency manifest under `store/`.
 - Separate Vercel project with the repository root directory set to `store`.
-- Supabase connection uses the existing CCG WORLD project's URL and anon key through environment variables.
+- Supabase connection uses the existing CCG WORLD project's URL and anon key in the browser; privileged database and Paystack operations run through one server-only Vercel API Function at `/api/store`.
 - Store-specific database migrations live under `store/supabase/migrations/`.
 - The main CCG WORLD application is not modified by this app.
 
@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local`.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` for the browser app. For local server-side API testing, also set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `PAYSTACK_SECRET_KEY` in a server-only environment; never prefix these secrets with `VITE_` or expose them to client code.
 
 ## Build
 
@@ -52,11 +52,13 @@ npm run preview
 
 ## Current implementation stage
 
-The public catalogue and listing-management dashboard are connected to Supabase. Secure checkout creates stock reservations and Paystack transactions. Paystack webhook and return-verification Edge Functions independently verify successful transactions before the database records payment, updates balances, creates receipts and issues event tickets, collection vouchers or digital entitlements.
+The public catalogue and listing-management dashboard are connected to Supabase. Checkout initiation, Paystack return verification and the Paystack webhook are consolidated into one Vercel Node.js API Function at `/api/store` (`?action=checkout`, `?action=verify`, and `?action=webhook`). The function uses server-only Supabase service-role and Paystack secrets, independently verifies successful transactions, and delegates atomic payment confirmation, balance updates, receipts and entitlement issuance to restricted PostgreSQL RPCs. The previous Supabase Edge Functions remain deployed as a rollback path until the Vercel endpoint and webhook have been configured and tested.
 
 Customer order access and assignment-scoped moderator verification are implemented. Transactional email delivery, balance-payment checkout and the full admin order-management interface remain in progress. Ticket and voucher QR codes are shown in customer accounts, and moderators can scan them using a supported mobile browser. Payment emails and live transactions require the relevant provider secrets and configuration; do not treat a redirect alone as proof of payment.
 
-A GitHub Actions workflow at `.github/workflows/store-build.yml` runs the Vite production build for Store changes.
+Configure these server-side environment variables in the `ccg-world-store` Vercel project for Production (and Preview only if deliberately used): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `PAYSTACK_SECRET_KEY`. Keep the existing `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for the browser. After deploying the API, set the Paystack dashboard webhook URL to `https://store.ccgworld.org/api/store?action=webhook`. Do not remove the old Supabase Edge Function secrets or functions until successful test-mode checkout, return verification and webhook delivery have all been confirmed.
+
+A GitHub Actions workflow at `.github/workflows/store-build.yml` checks the Vercel API JavaScript syntax and runs the Vite production build for Store changes.
 
 ## Listing and entitlement rules
 
