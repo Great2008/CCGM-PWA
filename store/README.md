@@ -35,14 +35,18 @@ npm run preview
 - Existing active `admin` and `super_admin` profile roles are recognized by database authorization.
 - Additional Store administrators and moderators are managed through `store_staff`; moderator assignments remain separately scoped.
 - Administrators can create, edit, publish, archive and feature listings, set prices and inventory, and configure presale deposits and product fulfilment options.
-- Moderators can sign in to their assigned workspace but cannot create or edit catalogue listings.
-- The database remains the authority: client-side role checks only control presentation; RLS enforces access.
+- Moderators use `/moderator` to search tickets and collection vouchers by entitlement code, holder, purchaser, order reference or product name.
+- Verification is assignment-scoped in PostgreSQL. Collection vouchers support partial collection; event tickets can be admitted only once.
+- Customers use `/account` to request a passwordless email sign-in link and view purchases associated with that verified email, including receipts and issued entitlement codes.
+- The database remains the authority: client-side role checks only control presentation; RLS and restricted RPC functions enforce access.
 
 ## Current implementation stage
 
-The public catalogue reads published products from Supabase. The admin dashboard now authenticates against the existing CCG WORLD Supabase Auth project and provides database-backed product listing management.
+The public catalogue and listing-management dashboard are connected to Supabase. Secure checkout creates stock reservations and Paystack transactions. Paystack webhook and return-verification Edge Functions independently verify successful transactions before the database records payment, updates balances, creates receipts and issues event tickets, collection vouchers or digital entitlements.
 
-Checkout, Paystack verification, presale/deposit accounting, purchase-time voucher splitting, event ticket issuance, email delivery, moderator QR scanning and fulfilment processing are the next commerce implementation stages. These actions must be performed by trusted server-side functions after validating prices, stock, payment signatures and idempotency.
+Customer order access and assignment-scoped moderator verification are implemented. QR-camera scanning, transactional email delivery, balance-payment checkout and the full admin order-management interface remain in progress. Payment emails and live transactions require the relevant provider secrets and configuration; do not treat a redirect alone as proof of payment.
+
+A GitHub Actions workflow at `.github/workflows/store-build.yml` runs the Vite production build for Store changes.
 
 ## Listing and entitlement rules
 
