@@ -59,7 +59,7 @@ declare
   v_new_status text;
 begin
   if auth.uid() is null then raise exception 'Sign in is required'; end if;
-  if p_action not in ('lookup','collect','redeem') then raise exception 'Unsupported verification action'; end if;
+  if p_action is null or p_action not in ('lookup','collect','redeem') then raise exception 'Unsupported verification action'; end if;
 
   select oi.product_id,o.order_reference,p.name
     into v_product_id,v_order_reference,v_product_name
