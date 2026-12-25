@@ -26,12 +26,12 @@ end;
 $$;
 
 revoke all on function store_private.claim_customer_orders() from public, anon, authenticated;
-grant execute on function store_private.claim_customer_orders() to service_role;
+grant execute on function store_private.claim_customer_orders() to authenticated;
 
 create or replace function public.store_claim_customer_orders()
 returns integer
 language sql
-security definer
+security invoker
 set search_path = ''
 as $$
   select store_private.claim_customer_orders();
