@@ -1,3 +1,4 @@
+import QRCode from 'qrcode'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export const config = { api: { bodyParser: false } }
@@ -123,6 +124,147 @@ async function checkout(config, req, body) {
   return { status: 200, body: { ...order, authorization_url: paystack.data.authorization_url } }
 }
 
+
+async function dbRequest(config, path, options = {}) {
+  const response = await fetch(\`\${config.supabaseUrl}/rest/v1/\${path}\`, {
+    ...options,
+    headers: {
+      apikey: config.serviceKey,
+      Authorization: \`Bearer \${config.serviceKey}\`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok) throw new Error(data?.message || \`Store database request failed (\${response.status}).\`)
+  return data
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char])
+}
+
+async function deliverEventTickets(config, orderId) {
+  const emailKey = process.env.RESEND_API_KEY
+  const fromEmail = process.env.RESEND_FROM_EMAIL
+  if (!emailKey || !fromEmail) {
+    console.warn('Ticket email is queued: RESEND_API_KEY or RESEND_FROM_EMAIL is missing.')
+    return { status: 'pending', reason: 'Email provider is not configured.' }
+  }
+
+  const orderRows = await dbRequest(config, \`store_orders?id=eq.\${encodeURIComponent(orderId)}&select=id,order_reference,customer_name,customer_email,total_amount,amount_paid,balance_due\`)
+  const order = orderRows?.[0]
+  if (!order) throw new Error('Paid order could not be found for ticket email.')
+  const itemRows = await dbRequest(config, \`store_order_items?order_id=eq.\${encodeURIComponent(orderId)}&select=id,item_name_snapshot,quantity,attendee_names,product_id\`)
+  const itemIds = (itemRows || []).map(item => item.id)
+  if (!itemIds.length) return { status: 'skipped', reason: 'Order has no items.' }
+  const entitlementRows = await dbRequest(config,
+    \`store_entitlements?order_item_id=in.(\${itemIds.map(encodeURIComponent).join(',')})&entitlement_type=eq.event_ticket&select=id,order_item_id,entitlement_number,holder_name,status,metadata&order=issued_at.asc\`)
+  if (!entitlementRows?.length) return { status: 'skipped', reason: 'No event tickets were generated.' }
+
+  const outboxPath = 'store_email_outbox?on_conflict=order_id%2Cemail_type'
+  await dbRequest(config, outboxPath, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify({
+      order_id: orderId,
+      email_type: 'event_tickets',
+      recipient_email: order.customer_email,
+      status: 'pending',
+    }),
+  })
+  const records = await dbRequest(config,
+    \`store_email_outbox?order_id=eq.\${encodeURIComponent(orderId)}&email_type=eq.event_tickets&select=id,status\`)
+  const record = records?.[0]
+  if (!record) throw new Error('Ticket email outbox record could not be created.')
+  if (record.status === 'sent') return { status: 'sent', already_sent: true }
+
+  const claimed = await dbRequest(config,
+    \`store_email_outbox?id=eq.\${encodeURIComponent(record.id)}&status=in.(pending,failed)&select=id\`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ status: 'sending', last_error: null, updated_at: new Date().toISOString() }),
+    })
+  if (!claimed?.length) return { status: record.status, reason: 'Another request is already sending this email.' }
+
+  try {
+    const itemById = new Map((itemRows || []).map(item => [item.id, item]))
+    const attachments = []
+    const cards = []
+    for (let index = 0; index < entitlementRows.length; index++) {
+      const ticket = entitlementRows[index]
+      const item = itemById.get(ticket.order_item_id)
+      const cid = \`ticket-qr-\${index + 1}\`
+      const qr = await QRCode.toBuffer(ticket.entitlement_number, {
+        type: 'png', width: 260, margin: 1, errorCorrectionLevel: 'M',
+      })
+      attachments.push({
+        filename: \`\${ticket.entitlement_number}.png\`,
+        content: qr.toString('base64'),
+        content_type: 'image/png',
+        content_id: cid,
+      })
+      cards.push(\`
+        <div style="border:1px solid #e5e7eb;border-radius:14px;padding:18px;margin:16px 0;page-break-inside:avoid">
+          <div style="font-size:12px;letter-spacing:1px;color:#64748b;text-transform:uppercase">Admission ticket \${index + 1}</div>
+          <h2 style="font-size:18px;margin:8px 0;color:#172554">\${escapeHtml(item?.item_name_snapshot || 'CCG WORLD Event')}</h2>
+          <p style="margin:6px 0;color:#334155"><strong>Attendee:</strong> \${escapeHtml(ticket.holder_name || order.customer_name)}</p>
+          <p style="margin:6px 0;color:#334155"><strong>Ticket code:</strong> <span style="font-family:monospace;font-weight:700">\${escapeHtml(ticket.entitlement_number)}</span></p>
+          <img src="cid:\${cid}" width="150" height="150" alt="QR code for ticket \${index + 1}" style="display:block;margin:14px auto 4px;width:150px;height:150px" />
+          <p style="font-size:12px;color:#64748b;text-align:center;margin:4px 0">Present this QR code at the event entrance.</p>
+        </div>\`)
+    }
+
+    const html = \`<!doctype html><html><body style="margin:0;background:#f8fafc;font-family:Arial,sans-serif;color:#0f172a">
+      <div style="max-width:620px;margin:0 auto;padding:28px 16px">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px">
+          <p style="font-size:12px;letter-spacing:1.5px;color:#64748b;font-weight:700">CCG WORLD STORE</p>
+          <h1 style="font-size:24px;margin:8px 0 12px">Your event tickets are ready</h1>
+          <p>Hello \${escapeHtml(order.customer_name)}, your payment is confirmed. Here \${entitlementRows.length === 1 ? 'is your ticket' : 'are your tickets'} for order <strong>\${escapeHtml(order.order_reference)}</strong>.</p>
+          \${cards.join('')}
+          <p style="font-size:13px;color:#475569">Keep this email safe. Each ticket can be admitted only once. You can also view your purchase in your Store account.</p>
+          <p style="margin-top:24px"><a href="https://store.ccgworld.org/account" style="display:inline-block;background:#173b2b;color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px">View my Store account</a></p>
+        </div>
+        <p style="font-size:12px;color:#94a3b8;text-align:center;padding:14px">One Family. One Faith. One Mission. · CCG WORLD</p>
+      </div></body></html>\`
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: \`Bearer \${emailKey}\`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: \`\${process.env.RESEND_FROM_NAME || 'CCG WORLD Store'} <\${fromEmail}>\`,
+        to: [order.customer_email],
+        subject: \`Your event tickets — \${order.order_reference}\`,
+        html,
+        attachments,
+      }),
+    })
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(result.message || \`Resend rejected the email (\${response.status}).\`)
+    await dbRequest(config, \`store_email_outbox?id=eq.\${encodeURIComponent(record.id)}\`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        status: 'sent',
+        provider_message_id: result.id || null,
+        sent_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        last_error: null,
+      }),
+    })
+    return { status: 'sent', ticket_count: entitlementRows.length, message_id: result.id || null }
+  } catch (error) {
+    await dbRequest(config, \`store_email_outbox?id=eq.\${encodeURIComponent(record.id)}\`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'failed', last_error: String(error.message || error).slice(0, 1000), updated_at: new Date().toISOString() }),
+    }).catch(() => {})
+    console.error('Ticket email delivery failed:', error.message || error)
+    return { status: 'failed', reason: error.message || 'Email delivery failed.' }
+  }
+}
+
 async function verifyPayment(config, body) {
   const reference = typeof body.reference === 'string' ? body.reference.trim() : ''
   if (!/^CCG-PAY-[A-Z0-9]{20}$/.test(reference)) {
@@ -157,7 +299,10 @@ async function verifyPayment(config, body) {
       transaction_id: transaction.id ?? null,
     },
   })
-  return { status: 200, body: { verified: true, ...confirmed } }
+  const ticketEmail = confirmed.order_id && confirmed.payment_status === 'paid'
+    ? await deliverEventTickets(config, confirmed.order_id)
+    : { status: 'not_applicable' }
+  return { status: 200, body: { verified: true, ...confirmed, ticket_email: ticketEmail } }
 }
 
 function verifyWebhookSignature(rawBody, signature, secret) {
@@ -213,7 +358,10 @@ async function webhook(config, rawBody, signature) {
       transaction_id: transaction.id ?? null,
     },
   })
-  return { status: 200, body: { received: true, ...confirmed } }
+  const ticketEmail = confirmed.order_id && confirmed.payment_status === 'paid'
+    ? await deliverEventTickets(config, confirmed.order_id)
+    : { status: 'not_applicable' }
+  return { status: 200, body: { received: true, ...confirmed, ticket_email: ticketEmail } }
 }
 
 export default async function handler(req, res) {
