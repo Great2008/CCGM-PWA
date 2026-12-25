@@ -41,6 +41,15 @@ npm run preview
 - Add `https://store.ccgworld.org/account` to Supabase Auth's allowed redirect URLs. Keep the existing project Site URL unchanged if other CCG WORLD apps rely on it.
 - The database remains the authority: client-side role checks only control presentation; RLS and restricted RPC functions enforce access.
 
+## Inventory reservations
+
+- A paid checkout reserves inventory immediately by decrementing the product's available quantity in the same database transaction that creates the order.
+- A successful payment leaves that quantity deducted; it is not deducted a second time.
+- Unpaid checkout reservations expire after 30 minutes. The next new checkout releases expired reservations before checking stock, then reserves its own quantities.
+- Idempotent retries return the original order and do not reserve stock a second time.
+- The recurring `store-expire-checkout-reservations` pg_cron job has been removed. There is no periodic reservation-cleanup query running against the database.
+- Because cleanup is lazy, an expired reservation can remain reflected in the displayed stock until the next checkout invokes cleanup. The checkout transaction always performs the cleanup before validating stock.
+
 ## Current implementation stage
 
 The public catalogue and listing-management dashboard are connected to Supabase. Secure checkout creates stock reservations and Paystack transactions. Paystack webhook and return-verification Edge Functions independently verify successful transactions before the database records payment, updates balances, creates receipts and issues event tickets, collection vouchers or digital entitlements.
