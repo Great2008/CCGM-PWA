@@ -80,7 +80,7 @@ function DetailModal({ item, onClose, onAdd }) {
 }
 
 
-function BasketModal({ cart, onClose, onChangeQuantity, onRemove }) {
+function BasketModal({ cart, onClose, onChangeQuantity, onRemove, onCheckout }) {
   if (!cart) return null
   const subtotal = cart.reduce((sum, line) => sum + Number(line.item.price || 0) * line.quantity, 0)
   return <div className="modal-backdrop basket-backdrop" onMouseDown={onClose}>
@@ -96,12 +96,62 @@ function BasketModal({ cart, onClose, onChangeQuantity, onRemove }) {
             <div className="basket-line-end"><strong>{money(Number(line.item.price || 0)*line.quantity)}</strong><button onClick={()=>onRemove(line.item.id)}>Remove</button></div>
           </article>)}</div>
           <div className="basket-summary"><div><span>Subtotal</span><strong>{money(subtotal)}</strong></div><p>Delivery fees, if applicable, are calculated during checkout.</p>
-            <button className="button button-dark button-wide" disabled>Checkout is coming next</button>
-            <small>Secure order creation and Paystack payment verification are being connected. No payment will be collected until checkout is ready.</small>
+            <button className="button button-dark button-wide" onClick={onCheckout}>Continue to checkout <ArrowRight size={16}/></button>
+            <small>You will review your details before any payment is requested.</small>
           </div>
         </>}
     </section>
   </div>
+}
+
+function CheckoutModal({ cart, onClose }) {
+  const [details, setDetails] = useState({ name: '', email: '', phone: '', notes: '', deliveryAddress: '', city: '', state: '' })
+  const [fulfilment, setFulfilment] = useState({})
+  const [voucherSplits, setVoucherSplits] = useState({})
+  const [attendees, setAttendees] = useState({})
+  const [error, setError] = useState('')
+  const [review, setReview] = useState(false)
+  const subtotal = cart.reduce((sum, line) => sum + Number(line.item.price || 0) * line.quantity, 0)
+  const physical = cart.filter(line => line.item.category === 'publications')
+  const events = cart.filter(line => line.item.category === 'events')
+  const needsDelivery = physical.some(line => (fulfilment[line.item.id] || line.item.fulfilment_options?.[0] || 'collection') === 'delivery')
+  const update = (key, value) => setDetails(old => ({ ...old, [key]: value }))
+  const submit = (event) => {
+    event.preventDefault()
+    setError('')
+    if (!details.name.trim() || !details.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email)) { setError('Enter your name and a valid email address.'); return }
+    if (needsDelivery && (!details.deliveryAddress.trim() || !details.city.trim() || !details.state.trim())) { setError('Please complete your delivery address.'); return }
+    for (const line of physical) {
+      const split = (voucherSplits[line.item.id] || '').split(',').map(v => Number(v.trim())).filter(v => Number.isInteger(v) && v > 0)
+      if (voucherSplits[line.item.id]?.trim() && (split.length === 0 || split.reduce((a,b)=>a+b,0) !== line.quantity)) { setError('Voucher quantities must be positive whole numbers that add up to the item quantity.'); return }
+    }
+    setReview(true)
+  }
+  return <div className="modal-backdrop checkout-backdrop" onMouseDown={onClose}><section className="checkout-modal" onMouseDown={e=>e.stopPropagation()}>
+    <div className="checkout-heading"><div><span className="eyebrow">ORDER DETAILS</span><h2>Checkout</h2><p>Tell us where to send your order confirmation.</p></div><button className="icon-button" onClick={onClose} aria-label="Close checkout"><X/></button></div>
+    {review ? <div className="checkout-review">
+      <div className="checkout-success-icon"><ShieldCheck size={27}/></div><h3>Details ready for review</h3><p>Your order summary has been prepared. Secure order creation and Paystack payment are the next connection step; no order or payment has been submitted yet.</p>
+      <div className="checkout-review-card"><div><span>Customer</span><strong>{details.name}</strong></div><div><span>Email</span><strong>{details.email}</strong></div><div><span>Items</span><strong>{cart.reduce((sum,line)=>sum+line.quantity,0)}</strong></div><div><span>Estimated subtotal</span><strong>{money(subtotal)}</strong></div></div>
+      <button className="button button-dark button-wide" onClick={()=>setReview(false)}>Edit details</button><button className="checkout-back" onClick={onClose}>Return to basket</button>
+    </div> : <form className="checkout-form" onSubmit={submit}>
+      <div className="checkout-section"><h3>Contact information</h3><div className="checkout-fields">
+        <label>Full name<input required value={details.name} onChange={e=>update('name',e.target.value)} placeholder="Your full name"/></label>
+        <label>Email address<input required type="email" value={details.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label>
+        <label>Phone number <span>(optional)</span><input type="tel" value={details.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234…"/></label>
+      </div></div>
+      {physical.length > 0 && <div className="checkout-section"><h3>Collection or delivery</h3>{physical.map(line=><div className="checkout-product" key={line.item.id}><strong>{line.item.name} <span>× {line.quantity}</span></strong>
+        <label>Fulfilment method<select value={fulfilment[line.item.id] || line.item.fulfilment_options?.[0] || 'collection'} onChange={e=>setFulfilment(old=>({...old,[line.item.id]:e.target.value}))}>{(line.item.fulfilment_options?.length ? line.item.fulfilment_options : ['collection']).map(v=><option key={v} value={v}>{v === 'delivery' ? 'Delivery' : 'Collection'}</option>)}</select></label>
+        {(fulfilment[line.item.id] || line.item.fulfilment_options?.[0] || 'collection') === 'collection' && line.quantity > 1 && <label>Split collection vouchers <span>(optional)</span><input value={voucherSplits[line.item.id] || ''} onChange={e=>setVoucherSplits(old=>({...old,[line.item.id]:e.target.value}))} placeholder={`Default: one voucher for all ${line.quantity}. Or enter e.g. 2, 2`}/><small>Leave blank for one voucher covering all {line.quantity}. To split, enter quantities separated by commas; they must add up to {line.quantity}.</small></label>}
+      </div>)}
+      {needsDelivery && <div className="checkout-fields delivery-fields"><label className="field-full">Street address<input required value={details.deliveryAddress} onChange={e=>update('deliveryAddress',e.target.value)} placeholder="House number and street"/></label><label>City<input required value={details.city} onChange={e=>update('city',e.target.value)}/></label><label>State<input required value={details.state} onChange={e=>update('state',e.target.value)}/></label></div>}</div>}
+      {events.length > 0 && <div className="checkout-section"><h3>Event tickets</h3>{events.map(line=><label className="checkout-product" key={line.item.id}>{line.item.name} <span>· {line.quantity} ticket(s)</span><textarea rows="2" value={attendees[line.item.id] || ''} onChange={e=>setAttendees(old=>({...old,[line.item.id]:e.target.value}))} placeholder="Optional: enter one attendee name per line. Leave blank to use your name for all tickets."/><small>One ticket will be prepared for each quantity purchased.</small></label>)}</div>}
+      <div className="checkout-section"><h3>Order note <span>(optional)</span></h3><textarea rows="2" value={details.notes} onChange={e=>update('notes',e.target.value)} placeholder="Anything we should know about this order?"/></div>
+      {error && <p className="checkout-error" role="alert">{error}</p>}
+      <div className="checkout-total"><span>Estimated subtotal</span><strong>{money(subtotal)}</strong></div>
+      <button className="button button-dark button-wide" type="submit">Review order details <ArrowRight size={16}/></button>
+      <small className="checkout-disclaimer">This step does not charge you or reserve stock. Payment will only begin after secure checkout is connected.</small>
+    </form>}
+  </section></div>
 }
 
 function AdminDashboard() {
@@ -293,6 +343,7 @@ function App() {
   const [selected, setSelected] = useState(null)
   const [cart, setCart] = useState([])
   const [basketOpen, setBasketOpen] = useState(false)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const isAdmin = window.location.pathname.startsWith('/admin')
   const isModerator = window.location.pathname.startsWith('/moderator')
@@ -336,7 +387,8 @@ function App() {
     </main>
     <footer className="site-footer"><Brand light/><span>© {new Date().getFullYear()} Christian Church of God Mission. All rights reserved.</span><a href="https://ccgworld.org">CCG WORLD <ArrowUpRight size={14}/></a></footer>
     <DetailModal item={selected} onClose={() => setSelected(null)} onAdd={addToCart}/>
-    {basketOpen && <BasketModal cart={cart} onClose={() => setBasketOpen(false)} onChangeQuantity={changeCartQuantity} onRemove={removeCartItem}/>}
+    {basketOpen && <BasketModal cart={cart} onClose={() => setBasketOpen(false)} onCheckout={() => { setBasketOpen(false); setCheckoutOpen(true) }} onChangeQuantity={changeCartQuantity} onRemove={removeCartItem}/>}
+    {checkoutOpen && <CheckoutModal cart={cart} onClose={() => setCheckoutOpen(false)}/>}
   </>
 }
 
