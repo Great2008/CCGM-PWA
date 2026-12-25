@@ -110,6 +110,8 @@ function CheckoutModal({ cart, onClose }) {
   const [attendees, setAttendees] = useState({})
   const [error, setError] = useState('')
   const [review, setReview] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
   const subtotal = cart.reduce((sum, line) => sum + Number(line.item.price || 0) * line.quantity, 0)
   const physical = cart.filter(line => line.item.category === 'publications')
   const events = cart.filter(line => line.item.category === 'events')
@@ -128,10 +130,46 @@ function CheckoutModal({ cart, onClose }) {
   }
   return <div className="modal-backdrop checkout-backdrop" onMouseDown={onClose}><section className="checkout-modal" onMouseDown={e=>e.stopPropagation()}>
     <div className="checkout-heading"><div><span className="eyebrow">ORDER DETAILS</span><h2>Checkout</h2><p>Tell us where to send your order confirmation.</p></div><button className="icon-button" onClick={onClose} aria-label="Close checkout"><X/></button></div>
+  const startPayment = async () => {
+    if (!supabase || submitting) return
+    setSubmitting(true)
+    setError('')
+    const payload = {
+      customer: { name: details.name.trim(), email: details.email.trim(), phone: details.phone.trim() || null },
+      notes: details.notes.trim() || null,
+      delivery_address: needsDelivery ? {
+        street: details.deliveryAddress.trim(), city: details.city.trim(), state: details.state.trim(), country: 'Nigeria'
+      } : null,
+      items: cart.map(line => {
+        const item = line.item
+        const fulfilment_method = item.category === 'events' ? 'event_admission'
+          : ['apps', 'resources'].includes(item.category) ? 'digital'
+          : (fulfilment[item.id] || item.fulfilment_options?.[0] || 'collection')
+        const splitText = voucherSplits[item.id] || ''
+        const voucher_split = fulfilment_method === 'collection' && splitText.trim()
+          ? splitText.split(',').map(value => Number(value.trim())) : []
+        const attendee_names = item.category === 'events'
+          ? (attendees[item.id] || '').split(/\\r?\\n/).map(value => value.trim()).filter(Boolean) : []
+        return { product_id: item.id, quantity: line.quantity, fulfilment_method, voucher_split, attendee_names }
+      })
+    }
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('store-checkout', {
+        body: payload,
+        headers: { 'x-idempotency-key': idempotencyKey }
+      })
+      if (invokeError) throw new Error(data?.error || invokeError.message || 'Secure checkout could not be started.')
+      if (!data?.authorization_url) throw new Error(data?.error || 'The payment provider did not return a checkout link.')
+      window.location.assign(data.authorization_url)
+    } catch (err) {
+      setError(err.message || 'Something went wrong while starting payment.')
+      setSubmitting(false)
+    }
+  }
     {review ? <div className="checkout-review">
-      <div className="checkout-success-icon"><ShieldCheck size={27}/></div><h3>Details ready for review</h3><p>Your order summary has been prepared. Secure order creation and Paystack payment are the next connection step; no order or payment has been submitted yet.</p>
+      <div className="checkout-success-icon"><ShieldCheck size={27}/></div><h3>Review your order</h3><p>Your details are ready. Continue to secure payment to confirm your order and reserve available stock.</p>
       <div className="checkout-review-card"><div><span>Customer</span><strong>{details.name}</strong></div><div><span>Email</span><strong>{details.email}</strong></div><div><span>Items</span><strong>{cart.reduce((sum,line)=>sum+line.quantity,0)}</strong></div><div><span>Estimated subtotal</span><strong>{money(subtotal)}</strong></div></div>
-      <button className="button button-dark button-wide" onClick={()=>setReview(false)}>Edit details</button><button className="checkout-back" onClick={onClose}>Return to basket</button>
+      {error && <p className="checkout-error" role="alert">{error}</p>}<button className="button button-dark button-wide" onClick={startPayment} disabled={submitting}>{submitting ? 'Preparing secure payment…' : 'Continue to secure payment'} <ArrowRight size={16}/></button><button className="checkout-back" onClick={()=>setReview(false)} disabled={submitting}>Edit details</button><button className="checkout-back" onClick={onClose} disabled={submitting}>Return to basket</button>
     </div> : <form className="checkout-form" onSubmit={submit}>
       <div className="checkout-section"><h3>Contact information</h3><div className="checkout-fields">
         <label>Full name<input required value={details.name} onChange={e=>update('name',e.target.value)} placeholder="Your full name"/></label>
