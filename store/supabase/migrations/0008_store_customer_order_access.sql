@@ -31,7 +31,7 @@ grant execute on function store_private.claim_customer_orders() to service_role;
 create or replace function public.store_claim_customer_orders()
 returns integer
 language sql
-security invoker
+security definer
 set search_path = ''
 as $$
   select store_private.claim_customer_orders();
