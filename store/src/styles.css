@@ -73,3 +73,12 @@
 .checkout-review-card div{display:flex;flex-direction:column;gap:5px}.checkout-review-card span{font-size:9px;color:#89938b;text-transform:uppercase;letter-spacing:.08em}.checkout-review-card strong{font-size:11px;color:#294637;overflow-wrap:anywhere}
 .checkout-back{display:block;margin:13px auto 0;border:0;background:none;color:#6b7e70;font-size:11px;cursor:pointer}
 @media(max-width:560px){.checkout-heading{padding:20px}.checkout-form{padding:20px}.checkout-fields{grid-template-columns:1fr}.field-full{grid-column:auto}.checkout-review{padding:30px 20px 22px}.checkout-review-card{grid-template-columns:1fr 1fr}}
+
+
+.payment-result{min-height:65vh;display:grid;place-items:center;padding-top:70px;padding-bottom:70px}
+.payment-result-card{width:min(100%,560px);margin:auto;background:#fff;border:1px solid #e8ebe5;padding:38px;box-shadow:0 18px 55px rgba(18,40,29,.07);text-align:center}
+.payment-result-card h1{font:700 clamp(25px,5vw,36px) Manrope, sans-serif;color:#19382c;margin:0 0 12px}
+.payment-result-card>p{font-size:13px;line-height:1.8;color:#78847b;margin:0 auto 24px;max-width:440px}
+.payment-result-card .checkout-review-card{text-align:left;margin:24px 0}
+.payment-result-card .button{margin-top:10px}
+@media(max-width:560px){.payment-result{padding-top:35px;padding-bottom:35px}.payment-result-card{padding:26px 20px}}
