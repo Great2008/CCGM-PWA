@@ -370,6 +370,55 @@ function AdminDashboard() {
   </AdminFrame>
 }
 
+
+function PaymentResult() {
+  const [state, setState] = useState({ loading: true, data: null, error: '' })
+  const reference = useMemo(() => {
+    const params = new URLSearchParams(window.location.search)
+    return params.get('reference') || params.get('trxref') || ''
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    async function verify() {
+      if (!reference) {
+        if (active) setState({ loading: false, data: null, error: 'No payment reference was returned by the payment provider.' })
+        return
+      }
+      if (!supabase) {
+        if (active) setState({ loading: false, data: null, error: 'The Store payment service is not configured.' })
+        return
+      }
+      try {
+        const { data, error } = await supabase.functions.invoke('store-payment-verify', { body: { reference } })
+        if (error) throw new Error(data?.error || error.message || 'Payment verification failed.')
+        if (active) setState({ loading: false, data, error: data?.error || '' })
+      } catch (error) {
+        if (active) setState({ loading: false, data: null, error: error.message || 'We could not verify this payment.' })
+      }
+    }
+    verify()
+    return () => { active = false }
+  }, [reference])
+
+  const paid = state.data?.verified && state.data?.payment_status === 'paid'
+  const deposit = state.data?.verified && state.data?.payment_status === 'deposit_paid'
+  return <>
+    <Header count={0} onCart={() => {}}/>
+    <main className="payment-result section-wrap">
+      <div className="payment-result-card">
+        <span className="eyebrow">CCG WORLD STORE · PAYMENT STATUS</span>
+        {state.loading ? <><div className="checkout-success-icon"><RefreshCw size={25}/></div><h1>Confirming your payment…</h1><p>Please keep this page open while we securely verify the transaction with Paystack.</p></>
+          : paid ? <><div className="checkout-success-icon"><ShieldCheck size={27}/></div><h1>Payment confirmed.</h1><p>Your order has been recorded successfully. Your receipt and fulfilment details will be sent to the email address provided at checkout.</p><div className="checkout-review-card"><div><span>Order reference</span><strong>{state.data.order_reference}</strong></div><div><span>Receipt</span><strong>{state.data.receipt_number || 'Being prepared'}</strong></div></div></>
+          : deposit ? <><div className="checkout-success-icon"><ShieldCheck size={27}/></div><h1>Deposit received.</h1><p>Your deposit has been verified. The remaining balance must be settled before tickets, vouchers or digital entitlements are issued.</p><div className="checkout-review-card"><div><span>Order reference</span><strong>{state.data.order_reference}</strong></div><div><span>Balance due</span><strong>{money(state.data.balance_due)}</strong></div></div></>
+          : <><div className="checkout-success-icon"><RefreshCw size={25}/></div><h1>Payment not confirmed yet.</h1><p>{state.error || state.data?.message || 'Paystack has not confirmed a successful transaction.'} If money was deducted, do not pay again; contact Store support with your payment reference.</p><div className="checkout-review-card"><div><span>Paystack reference</span><strong>{reference || 'Unavailable'}</strong></div><div><span>Current status</span><strong>{state.data?.payment_status || 'Under review'}</strong></div></div><button className="button button-outline button-wide" onClick={() => window.location.reload()}>Check again <RefreshCw size={15}/></button></>}
+        <a className="button button-dark button-wide" href="/">Return to the Store <ArrowRight size={16}/></a>
+      </div>
+    </main>
+    <footer className="site-footer"><Brand light/><span>© {new Date().getFullYear()} Christian Church of God Mission. All rights reserved.</span><a href="https://ccgworld.org">CCG WORLD <ArrowUpRight size={14}/></a></footer>
+  </>
+}
+
 function AdminFrame({ children }) {
   return <main className="admin-shell"><div className="admin-top"><Brand/><div className="admin-top-actions"><a className="back-link" href="/">Back to storefront <ArrowUpRight size={15}/></a></div></div>{children}</main>
 }
@@ -383,6 +432,7 @@ function App() {
   const [basketOpen, setBasketOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [loading, setLoading] = useState(true)
+  const isPaymentVerify = window.location.pathname === '/payment/verify'
   const isAdmin = window.location.pathname.startsWith('/admin')
   const isModerator = window.location.pathname.startsWith('/moderator')
 
@@ -416,6 +466,7 @@ function App() {
   const changeCartQuantity = (id, quantity) => setCart(old => old.map(line => line.item.id !== id ? line : { ...line, quantity: Math.max(1, Math.min(quantity, line.item.max_per_order || (line.item.unlimited_stock || line.item.quantity_available == null ? 999 : line.item.quantity_available))) }))
   const removeCartItem = (id) => setCart(old => old.filter(line => line.item.id !== id))
 
+  if (isPaymentVerify) return <PaymentResult/>
   if (isAdmin || isModerator) return <AdminDashboard/>
   return <>
     <Header count={cart.reduce((sum,line)=>sum+line.quantity,0)} onCart={() => setBasketOpen(true)}/>
