@@ -3,7 +3,7 @@ import QRCode from 'qrcode'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Church,
   ExternalLink, Filter, LogOut, Menu, Search, ShieldCheck, ShoppingBag,
-  Smartphone, Ticket, X, Plus, Pencil, Archive, RefreshCw, Mail, ReceiptText
+  Smartphone, Ticket, X, Plus, Pencil, Archive, RefreshCw, Mail, ReceiptText, Trash2
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
@@ -210,6 +210,7 @@ function AdminDashboard() {
   const [form, setForm] = useState(emptyForm)
   const [showForm, setShowForm] = useState(false)
   const [filter, setFilter] = useState('all')
+  const [activeWorkspace, setActiveWorkspace] = useState('listings')
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return }
@@ -308,6 +309,20 @@ function AdminDashboard() {
     if (!error) loadProducts()
   }
 
+  const deleteProduct = async (item) => {
+    if (!access.admin || !window.confirm(`Permanently delete “${item.name}”? This cannot be undone.`)) return
+    setNotice('')
+    const linked = await supabase.from('store_order_items').select('id').eq('product_id', item.id).limit(1)
+    if (linked.error) { setNotice(linked.error.message); return }
+    if (linked.data?.length) {
+      setNotice('This item is linked to existing purchases and cannot be permanently deleted without damaging order history. Archive it instead.')
+      return
+    }
+    const { error } = await supabase.from('store_products').delete().eq('id', item.id)
+    setNotice(error ? error.message : 'Listing permanently deleted.')
+    if (!error) await loadProducts()
+  }
+
   const signIn = async (event) => {
     event.preventDefault(); setAuthError('')
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
@@ -327,8 +342,16 @@ function AdminDashboard() {
     <button className="button button-outline" onClick={() => supabase.auth.signOut()}>Sign out <LogOut size={16}/></button></div></AdminFrame>
 
   return <AdminFrame><div className="admin-heading"><span className="eyebrow">STORE MANAGEMENT · {access.role.replace('_',' ').toUpperCase()}</span><h1>Manage your store.</h1><p>Create, edit and publish official applications, publications and event listings.</p></div>
-    <div className="admin-layout"><aside className="admin-side"><span className="side-label">WORKSPACE</span><a className="side-active"><ShoppingBag size={17}/> Listings</a><a><CalendarDays size={17}/> Orders & events</a><a><Ticket size={17}/> Tickets & vouchers</a><a><ShieldCheck size={17}/> Moderators</a><a><Filter size={17}/> Inventory</a></aside>
-      <section className="admin-main">
+    <div className="admin-layout"><aside className="admin-side"><span className="side-label">WORKSPACE</span>
+        {[
+          { id: 'listings', label: 'Listings', icon: ShoppingBag },
+          { id: 'orders', label: 'Orders & events', icon: CalendarDays },
+          { id: 'tickets', label: 'Tickets & vouchers', icon: Ticket },
+          { id: 'moderators', label: 'Moderators', icon: ShieldCheck },
+          { id: 'inventory', label: 'Inventory', icon: Filter }
+        ].map(({ id, label, icon: Icon }) => <button key={id} type="button" className={activeWorkspace === id ? 'side-active' : ''} onClick={() => setActiveWorkspace(id)}><Icon size={17}/>{label}</button>)}
+      </aside>
+      {activeWorkspace === 'listings' ? <section className="admin-main">
         <div className="admin-toolbar"><div><span className="eyebrow">CATALOGUE</span><h2>Product listings</h2><p>{products.length} listing{products.length === 1 ? '' : 's'} in your catalogue</p></div>
           <div className="toolbar-actions"><button className="icon-button" onClick={loadProducts} title="Refresh"><RefreshCw size={17}/></button>{access.admin && <button className="button button-dark" onClick={beginNew}><Plus size={16}/> New listing</button>}</div>
         </div>
@@ -338,9 +361,17 @@ function AdminDashboard() {
           <div className="admin-listings">{visibleProducts.map(item => <article className="admin-listing" key={item.id}>
             <div className="admin-listing-image">{item.image_url ? <img src={item.image_url} alt=""/> : <BookOpen size={23}/>}</div>
             <div className="admin-listing-copy"><span className="eyebrow">{item.category} · {item.status.replace('_',' ')}</span><h3>{item.name}</h3><p>{item.payment_required ? money(item.price) : 'Free'} · {item.unlimited_stock ? 'Unlimited stock' : item.quantity_available == null ? 'Stock not limited' : `${item.quantity_available} available`}</p></div>
-            {access.admin && <div className="admin-listing-actions"><button className="icon-button" onClick={() => beginEdit(item)} title="Edit listing"><Pencil size={16}/></button><button className="icon-button" onClick={() => archiveProduct(item)} title="Archive listing"><Archive size={16}/></button></div>}
+            {access.admin && <div className="admin-listing-actions"><button className="icon-button" onClick={() => beginEdit(item)} title="Edit listing"><Pencil size={16}/></button><button className="icon-button" onClick={() => archiveProduct(item)} title="Archive listing"><Archive size={16}/></button><button className="icon-button delete-listing" onClick={() => deleteProduct(item)} title="Delete listing"><Trash2 size={16}/></button></div>}
           </article>)}</div>}
-      </section>
+      </section> : <section className="admin-main workspace-placeholder">
+        <span className="eyebrow">WORKSPACE</span>
+        <h2>{({ orders: 'Orders & events', tickets: 'Tickets & vouchers', moderators: 'Moderators', inventory: 'Inventory' })[activeWorkspace]}</h2>
+        {activeWorkspace === 'tickets'
+          ? <><p>Ticket and collection-voucher verification is available in the dedicated moderator workspace.</p><a className="button button-dark" href="/moderator">Open ticket & voucher verification <ArrowRight size={16}/></a></>
+          : activeWorkspace === 'inventory'
+            ? <><p>Current catalogue stock levels.</p><div className="admin-listings">{products.map(item => <article className="admin-listing" key={item.id}><div className="admin-listing-copy"><h3>{item.name}</h3><p>{item.unlimited_stock ? 'Unlimited stock' : item.quantity_available == null ? 'Stock not limited' : `${item.quantity_available} available`} · {item.status.replace('_',' ')}</p></div></article>)}</div></>
+            : <p>This workspace is now selectable. Its management tools are not yet connected; your existing listings and purchase records remain unchanged.</p>}
+      </section>}
     </div>
     {showForm && <div className="modal-backdrop admin-modal-backdrop" onMouseDown={() => !saving && setShowForm(false)}><section className="admin-editor" onMouseDown={e => e.stopPropagation()}>
       <div className="editor-heading"><div><span className="eyebrow">{editingId ? 'EDIT LISTING' : 'NEW LISTING'}</span><h2>{editingId ? 'Update listing' : 'Create a listing'}</h2></div><button className="icon-button" onClick={() => setShowForm(false)} disabled={saving}><X/></button></div>
