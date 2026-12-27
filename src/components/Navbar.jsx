@@ -331,6 +331,7 @@ export default function Navbar() {
                 {to:'/live',label:'Live',Icon:Radio},
                 {to:'/studio',label:'Studio',Icon:Clapperboard},
                 {to:'/sabbath-school',label:'Sabbath School',Icon:BookOpen},
+                {to:'/divine-service',label:'Divine Service',Icon:ScrollText},
                 {to:'/prayer-wall',label:'Prayer Wall',Icon:HeartHandshake},
                 {to:'/find-church',label:'Find a Church',Icon:Church},
                 {to:'/contact',label:'Contact',Icon:Phone},
