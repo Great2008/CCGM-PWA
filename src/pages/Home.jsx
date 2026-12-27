@@ -156,6 +156,7 @@ export default function Home() {
             <Link to="/sermons" className="artifact-card"><b>▶</b><strong>Sermons</strong><span>Spirit-filled messages from the Christian Church Of God Mission.</span></Link>
             <Link to="/studio" className="artifact-card"><b>♫</b><strong>Studio</strong><span>Teachings and worship videos, plus ones shared by members.</span></Link>
             <Link to="/sabbath-school" className="artifact-card"><b>✦</b><strong>Sabbath School</strong><span>Weekly Bible lessons for adults and youth.</span></Link>
+            <Link to="/divine-service" className="artifact-card"><b>✝</b><strong>Divine Service</strong><span>Explore Sabbath worship, sermons, hymns and Scripture.</span></Link>
           </div>
         </section>
 
