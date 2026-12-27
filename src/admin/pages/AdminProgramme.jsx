@@ -131,8 +131,23 @@ export default function AdminProgramme() {
   }
 
   const loadSessions = async (dayId) => {
-    const { data } = await supabaseAdmin.from('programme_sessions').select('*').eq('day_id',dayId).order('sort_order')
-    setSessions(data||[]); setAgendaMap({}); setExpandedSess(null)
+    if (!dayId) {
+      setSessions([]); setAgendaMap({}); setExpandedSess(null)
+      return []
+    }
+    const { data, error } = await supabaseAdmin
+      .from('programme_sessions')
+      .select('*')
+      .eq('day_id', dayId)
+      .order('sort_order')
+    if (error) {
+      showToast(`Could not load sessions: ${error.message}`, 'error')
+      return null
+    }
+    setSessions(data || [])
+    setAgendaMap({})
+    setExpandedSess(null)
+    return data || []
   }
 
   useEffect(() => {
@@ -234,19 +249,39 @@ export default function AdminProgramme() {
 
   // ── Session CRUD ──────────────────────────────────────────────────
   const saveSession = async () => {
-    if (!sessForm.title.trim()) { showToast('Session title required','error'); return }
+    if (!sessForm.title.trim()) { showToast('Session title required', 'error'); return }
+    if (!selectedDay?.id) {
+      showToast('Select or create a programme day before adding a session', 'error')
+      return
+    }
     setSaving(true)
     try {
-      if (sessionModal && sessionModal!=='new') {
-        await supabaseAdmin.from('programme_sessions').update(sessForm).eq('id',sessionModal.id)
-        showToast('Session updated')
+      let result
+      if (sessionModal && sessionModal !== 'new') {
+        result = await supabaseAdmin
+          .from('programme_sessions')
+          .update(sessForm)
+          .eq('id', sessionModal.id)
+          .select()
       } else {
-        await supabaseAdmin.from('programme_sessions').insert({...sessForm,day_id:selectedDay.id})
-        showToast('Session added')
+        result = await supabaseAdmin
+          .from('programme_sessions')
+          .insert({ ...sessForm, day_id: selectedDay.id })
+          .select()
       }
-      await loadSessions(selectedDay.id); setSessionModal(null)
-    } catch(e) { showToast(e.message,'error') }
-    setSaving(false)
+      if (result.error) throw result.error
+      if (!result.data?.length) {
+        throw new Error('Supabase did not confirm that the session was saved. Check your admin permissions and try again.')
+      }
+      const refreshed = await loadSessions(selectedDay.id)
+      if (refreshed === null) throw new Error('The session may have saved, but the session list could not be refreshed. Reopen this day to verify it.')
+      showToast(sessionModal && sessionModal !== 'new' ? 'Session updated' : 'Session added')
+      setSessionModal(null)
+    } catch (e) {
+      showToast(e.message || 'Could not save session', 'error')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const deleteSession = async (sess) => {
