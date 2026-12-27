@@ -256,17 +256,24 @@ export default function AdminProgramme() {
     }
     setSaving(true)
     try {
+      // Empty time inputs must be stored as SQL NULL, not empty strings.
+      // This lets sessions appear on the programme page without a scheduled time.
+      const sessionPayload = {
+        ...sessForm,
+        time_start: sessForm.time_start || null,
+        time_end: sessForm.time_end || null,
+      }
       let result
       if (sessionModal && sessionModal !== 'new') {
         result = await supabaseAdmin
           .from('programme_sessions')
-          .update(sessForm)
+          .update(sessionPayload)
           .eq('id', sessionModal.id)
           .select()
       } else {
         result = await supabaseAdmin
           .from('programme_sessions')
-          .insert({ ...sessForm, day_id: selectedDay.id })
+          .insert({ ...sessionPayload, day_id: selectedDay.id })
           .select()
       }
       if (result.error) throw result.error
@@ -605,8 +612,8 @@ export default function AdminProgramme() {
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 14px'}}>
             <Select label="Period" value={sessForm.period} onChange={v=>setSessForm(f=>({...f,period:v}))} options={PERIODS.map(p=>[p,PERIOD_LABELS[p]])} />
             <Input label="Sort Order" type="number" value={String(sessForm.sort_order)} onChange={v=>setSessForm(f=>({...f,sort_order:parseInt(v)||0}))} />
-            <Input label="Start Time" type="time" value={sessForm.time_start} onChange={v=>setSessForm(f=>({...f,time_start:v}))} />
-            <Input label="End Time" type="time" value={sessForm.time_end} onChange={v=>setSessForm(f=>({...f,time_end:v}))} />
+            <Input label="Start Time (optional)" type="time" value={sessForm.time_start} onChange={v=>setSessForm(f=>({...f,time_start:v}))} />
+            <Input label="End Time (optional)" type="time" value={sessForm.time_end} onChange={v=>setSessForm(f=>({...f,time_end:v}))} />
             <Input label="Speaker / Minister" value={sessForm.speaker} onChange={v=>setSessForm(f=>({...f,speaker:v}))} placeholder="Name of speaker" />
             <Input label="Venue / Location" value={sessForm.venue} onChange={v=>setSessForm(f=>({...f,venue:v}))} placeholder="Main Auditorium…" />
           </div>

@@ -381,18 +381,20 @@ function SessionCard({ session, agenda, isRsvpd, count, loading, user, onRsvp })
     }}>
       <div className="session-card-inner" style={{ display:'flex', alignItems:'flex-start', gap:16, padding:'18px 20px' }}>
 
-        {/* Time column */}
-        <div style={{ textAlign:'center', minWidth:60, flexShrink:0 }}>
-          {session.time_start && (
-            <div style={{ fontWeight:800, color:'var(--brand-deep)', fontSize:'0.88rem', lineHeight:1.2 }}>{fmtTime(session.time_start)}</div>
-          )}
-          {session.time_start && session.time_end && (
-            <div style={{ color:'var(--text-light)', fontSize:'0.72rem', marginTop:2 }}>–</div>
-          )}
-          {session.time_end && (
-            <div style={{ color:'var(--text-light)', fontSize:'0.72rem' }}>{fmtTime(session.time_end)}</div>
-          )}
-        </div>
+        {/* Time is optional; omit the column entirely when no time is scheduled. */}
+        {(session.time_start || session.time_end) && (
+          <div style={{ textAlign:'center', minWidth:60, flexShrink:0 }}>
+            {session.time_start && (
+              <div style={{ fontWeight:800, color:'var(--brand-deep)', fontSize:'0.88rem', lineHeight:1.2 }}>{fmtTime(session.time_start)}</div>
+            )}
+            {session.time_start && session.time_end && (
+              <div style={{ color:'var(--text-light)', fontSize:'0.72rem', marginTop:2 }}>–</div>
+            )}
+            {session.time_end && (
+              <div style={{ color:'var(--text-light)', fontSize:'0.72rem' }}>{fmtTime(session.time_end)}</div>
+            )}
+          </div>
+        )}
 
         {/* Content */}
         <div style={{ flex:1, minWidth:0 }}>
