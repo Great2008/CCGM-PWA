@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@1e60f620b9541d6a6c4f5e8c7e4b1b3a6f7c8d9e # v4
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
