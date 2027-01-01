@@ -1,3 +1,15 @@
+export interface StoreEdgeDependencies {
+  fetch: typeof fetch;
+  env: (name: string) => string | undefined;
+  error: (...args: unknown[]) => void;
+}
+
+const defaultDependencies: StoreEdgeDependencies = {
+  fetch: (...args) => fetch(...args),
+  env: (name) => Deno.env.get(name),
+  error: (...args) => console.error(...args),
+};
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -24,14 +36,14 @@ async function verifySignature(rawBody: string, signature: string, secret: strin
   return constantTimeEqual(toHex(new Uint8Array(digest)), signature.toLowerCase());
 }
 
-Deno.serve(async (req: Request) => {
+export async function handleRequest(req: Request, deps: StoreEdgeDependencies = defaultDependencies): Promise<Response> {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const secret = deps.env("PAYSTACK_SECRET_KEY");
+  const supabaseUrl = deps.env("SUPABASE_URL");
+  const serviceKey = deps.env("SUPABASE_SERVICE_ROLE_KEY");
   if (!secret || !supabaseUrl || !serviceKey) {
-    console.error("Paystack webhook secrets are not fully configured.");
+    deps.error("Paystack webhook secrets are not fully configured.");
     return json({ error: "Webhook is not configured" }, 503);
   }
 
@@ -60,7 +72,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     // Do not trust the webhook body alone: independently verify the transaction with Paystack.
-    const verificationResponse = await fetch(
+    const verificationResponse = await deps.fetch(
       `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
       { headers: { Authorization: `Bearer ${secret}` } },
     );
@@ -70,7 +82,7 @@ Deno.serve(async (req: Request) => {
         verified?.status !== "success" || verified?.reference !== reference ||
         Number(verified?.amount) !== amount ||
         String(verified?.currency ?? "").toUpperCase() !== currency) {
-      console.error("Paystack transaction verification did not match webhook:", {
+      deps.error("Paystack transaction verification did not match webhook:", {
         reference,
         http_status: verificationResponse.status,
         provider_status: verified?.status,
@@ -78,7 +90,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Transaction could not be independently verified" }, 400);
     }
 
-    const rpcResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/store_confirm_paystack_payment`, {
+    const rpcResponse = await deps.fetch(`${supabaseUrl}/rest/v1/rpc/store_confirm_paystack_payment`, {
       method: "POST",
       headers: {
         apikey: serviceKey,
@@ -103,13 +115,17 @@ Deno.serve(async (req: Request) => {
     });
     const result = await rpcResponse.json();
     if (!rpcResponse.ok) {
-      console.error("Verified payment could not be applied to Store order:", result);
+      deps.error("Verified payment could not be applied to Store order:", result);
       return json({ error: "Payment confirmation could not be completed" }, 500);
     }
 
     return json({ received: true, ...result });
   } catch (error) {
-    console.error("Paystack webhook processing failed:", error);
+    deps.error("Paystack webhook processing failed:", error);
     return json({ error: "Webhook processing failed" }, 500);
   }
-});
+}
+
+if (import.meta.main) {
+  Deno.serve((req: Request) => handleRequest(req));
+}
