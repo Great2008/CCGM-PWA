@@ -61,3 +61,18 @@ Deno.test("webhook verifies provider transaction before calling confirmation RPC
   assert(response.status === 200 && body.received === true, "webhook acknowledged");
   assert(calls.length === 2 && calls[0].includes("/transaction/verify/") && calls[1].includes("/rpc/store_confirm_paystack_payment"), "provider verify precedes RPC");
 });
+
+Deno.test("webhook rejects amount or currency mismatch before confirmation RPC", async () => {
+  const { deps, calls } = makeDeps(async (input) => {
+    if (String(input).includes("/transaction/verify/")) return new Response(JSON.stringify({
+      status: true, data: { reference, status: "success", amount: 99999, currency: "NGN" },
+    }), { status: 200 });
+    throw new Error("confirmation RPC must not be reached");
+  });
+  const raw = JSON.stringify({ event: "charge.success", data: { reference, amount: 100000, currency: "NGN" } });
+  const response = await handleRequest(new Request("https://edge.invalid", {
+    method: "POST", headers: { "x-paystack-signature": await signature(raw) }, body: raw,
+  }), deps);
+  assert(response.status === 400, "provider amount mismatch must be rejected");
+  assert(calls.length === 1 && calls[0].includes("/transaction/verify/"), "only provider verification should run");
+});
