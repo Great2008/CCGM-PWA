@@ -8,11 +8,14 @@ function assert(condition: unknown, message: string): asserts condition {
 function makeDeps(handler: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) {
   const calls: string[] = [];
   const deps: StoreEdgeDependencies = {
-    env: (name) => ({
+    env: (name) => {
+      const values: Record<string, string> = {
       SUPABASE_URL: "https://disposable.example.invalid",
       SUPABASE_SERVICE_ROLE_KEY: "test-service-role-only",
       PAYSTACK_SECRET_KEY: "test-paystack-secret",
-    }[name]),
+      };
+      return values[name];
+    },
     error: () => {},
     fetch: async (input, init) => { calls.push(String(input)); return handler(input, init); },
   };
