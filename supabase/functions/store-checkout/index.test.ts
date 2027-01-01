@@ -1,11 +1,14 @@
 import { handleRequest } from "./index.ts";
 import type { StoreEdgeDependencies } from "./index.ts";
 
-const env = (name: string) => ({
+const env = (name: string) => {
+  const values: Record<string, string> = {
   SUPABASE_URL: "https://disposable.example.invalid",
   SUPABASE_SERVICE_ROLE_KEY: "test-service-role-only",
   PAYSTACK_SECRET_KEY: "test-paystack-secret",
-}[name]);
+  };
+  return values[name];
+};
 
 function makeDeps(handler: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
