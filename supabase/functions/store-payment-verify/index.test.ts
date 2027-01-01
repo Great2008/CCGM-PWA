@@ -55,3 +55,28 @@ Deno.test("browser verification confirms only provider-verified transaction deta
   assert(response.status === 200 && body.verified === true, "verified payment should be confirmed");
   assert(calls.length === 2 && calls[1].includes("/rpc/store_confirm_paystack_payment"), "provider verification precedes RPC");
 });
+
+Deno.test("browser verification refuses a provider reference mismatch without confirmation RPC", async () => {
+  const { deps, calls } = makeDeps(async () => new Response(JSON.stringify({
+    status: true, data: { reference: "CCG-PAY-WRONGREFERENCE000000", status: "success", amount: 100000, currency: "NGN" },
+  }), { status: 200 }));
+  const response = await handleRequest(new Request("https://edge.invalid", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reference }),
+  }), deps);
+  assert(response.status === 502, "provider reference mismatch must fail closed");
+  assert(calls.length === 1, "confirmation RPC must not be called for mismatched reference");
+});
+
+Deno.test("browser verification surfaces reconciliation conflict without claiming payment success", async () => {
+  const { deps } = makeDeps(async (input) => {
+    if (String(input).includes("/transaction/verify/")) return new Response(JSON.stringify({
+      status: true, data: { reference, status: "success", amount: 100000, currency: "NGN" },
+    }), { status: 200 });
+    return new Response(JSON.stringify({ message: "already processed inconsistently" }), { status: 409 });
+  });
+  const response = await handleRequest(new Request("https://edge.invalid", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reference }),
+  }), deps);
+  const body = await response.json();
+  assert(response.status === 409 && body.verified !== true, "RPC conflict must not be reported as verified");
+});
