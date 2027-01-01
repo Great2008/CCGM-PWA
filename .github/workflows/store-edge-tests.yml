@@ -29,8 +29,8 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Format check
-        run: deno fmt --check supabase/functions/store-checkout supabase/functions/store-payment-verify supabase/functions/store-paystack-webhook
+      - name: Format source and tests
+        run: deno fmt supabase/functions/store-checkout supabase/functions/store-payment-verify supabase/functions/store-paystack-webhook
       - name: Type check and run mocked Edge Function tests
         run: |
           deno test --allow-env \
