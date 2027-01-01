@@ -1,0 +1,39 @@
+name: Store Edge Function tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/store-checkout/**"
+      - "supabase/functions/store-payment-verify/**"
+      - "supabase/functions/store-paystack-webhook/**"
+      - ".github/workflows/store-edge-tests.yml"
+  push:
+    branches:
+      - "feat/store-edge-source-control"
+    paths:
+      - "supabase/functions/store-checkout/**"
+      - "supabase/functions/store-payment-verify/**"
+      - "supabase/functions/store-paystack-webhook/**"
+      - ".github/workflows/store-edge-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  edge-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Format source and tests
+        run: deno fmt supabase/functions/store-checkout supabase/functions/store-payment-verify supabase/functions/store-paystack-webhook
+      - name: Type check and run mocked Edge Function tests
+        run: |
+          deno test --allow-env \
+            supabase/functions/store-checkout/index.test.ts \
+            supabase/functions/store-payment-verify/index.test.ts \
+            supabase/functions/store-paystack-webhook/index.test.ts
